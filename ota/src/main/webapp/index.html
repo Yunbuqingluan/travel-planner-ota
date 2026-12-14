@@ -1,0 +1,19 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTA订票网 - 智能旅游分销系统</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="topbar">
+<div class="brand">✈ OTA订票网</div>
+<nav class="nav"><a href="index.html" class="active">首页</a><a href="#products">产品列表</a><a href="#rec-section">为你推荐</a><a href="orders.html">我的订单</a></nav>
+<div class="top-right"><label>openid <input id="openid" value="demo-user" maxlength="40"></label><button id="btn-orders" class="btn ghost small">订单</button></div>
+</header>
+<section class="hero"><h1>发现你的下一段旅程</h1><p>机票 · 酒店 · 目的地玩乐，一站式预订</p></section>
+<main class="container">
+<div class="searchbar"><input id="q-city" placeholder="按目的地筛选，如：三亚 / 成都 / 丽江"><button id="btn-search" class="btn primary">搜索</button><button id="btn-all" class="btn light">全部产品</button></div>
+<div id="product-list" class="grid"><div class="loading">加载中…</div></div>
+<div class="section-title">为你推荐 <span class="badge">基于跨站行为画像</span></div>
+<div id="rec-list" class="grid"><div class="loading">加载中…</div></div>
+<section id="orders" class="panel" hidden><h2>我的订单 <button id="btn-close-orders" class="btn small light" style="float:right">关闭</button></h2><div id="orders-body"></div></section>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · OTA订票网 · 前后端分离分层架构</footer>
+<div id="toast" class="toast"></div><script src="js/app.js"></script></body></html>

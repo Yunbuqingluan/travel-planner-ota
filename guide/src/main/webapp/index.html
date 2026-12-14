@@ -1,0 +1,24 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游攻略网 - 智能旅游分销系统</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="topbar">
+<div class="brand">📖 旅游攻略网</div>
+<nav class="nav"><a href="index.html" class="active">首页</a><a href="#content-list">全部攻略</a><a href="#rec-section">跨站推荐</a></nav>
+<div class="top-right"><span id="who" class="who">未登录</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<section class="hero"><h1>旅游攻略网</h1><p>游记攻略 · 发现目的地的灵感</p></section>
+<main class="container">
+<section id="auth-panel" class="auth-panel" hidden>
+<form id="auth-form"><input name="username" placeholder="用户名" required><input name="password" type="password" placeholder="密码（至少4位）" required>
+<select name="role"><option value="WEBMASTER">站长</option><option value="SUPPLIER">资源方</option><option value="ADMIN">管理员</option></select>
+<select name="action"><option value="login">登录</option><option value="register">注册</option></select>
+<button class="btn primary small" type="submit">提交</button></form></section>
+<div class="section-title">跨站推荐 <span class="badge">来自营销平台画像</span></div>
+<div id="rec-list" class="grid"><div class="loading">加载中…</div></div>
+<div class="section-title">全部攻略 <span class="badge">共 <span id="content-count">-</span> 条</span></div>
+<div class="searchbar"><input id="q-dest" placeholder="按目的地筛选，如：三亚 / 成都 / 丽江"><button id="btn-search" class="btn primary">筛选</button><button id="btn-all" class="btn light">全部</button></div>
+<div id="content-list" class="grid"><div class="loading">加载中…</div></div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 旅游攻略网</footer>
+<div id="toast" class="toast"></div><script src="js/app.js"></script></body></html>

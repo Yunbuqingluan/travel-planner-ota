@@ -1,0 +1,33 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>营销平台 - 智能旅游分销系统</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="topbar">
+<div class="brand">◈ 营销平台 <small>会员 · 审核 · 推荐 · 佣金</small></div>
+<nav class="nav"><a href="index.html" class="active">首页</a><a href="#intro">平台介绍</a><a href="#submit">提交计划</a><a href="admin.html" id="admin-entry" hidden>管理后台</a></nav>
+<div class="top-right"><span id="who" class="who">未登录</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<section class="hero"><h1>营销平台 · 数据中台</h1><p>四站行为汇聚于此，驱动画像、推荐、幂等计费与佣金结算</p></section>
+<main class="container">
+<section id="intro" class="feature-grid">
+<div class="feature-card"><div class="fi">📊</div><h3>行为汇聚</h3><p>OTA/攻略/Vlog 三站行为实时上报，统一画像</p></div>
+<div class="feature-card"><div class="fi">🎯</div><h3>智能推荐</h3><p>按用户偏好目的地排序，跨站分发推荐内容</p></div>
+<div class="feature-card"><div class="fi">💰</div><h3>幂等计费</h3><p>曝光点击去重计费，佣金自动结算防重复</p></div>
+</section>
+<section id="auth-panel" class="panel" hidden><h2>登录 / 注册</h2>
+<form id="auth-form" class="form-row">
+<input name="username" placeholder="用户名" required><input name="password" type="password" placeholder="密码（至少4位）" required>
+<select name="role"><option value="WEBMASTER">站长</option><option value="SUPPLIER">资源方</option><option value="ADMIN">管理员</option></select>
+<select name="action"><option value="login">登录</option><option value="register">注册</option></select>
+<button class="btn primary small" type="submit">提交</button></form>
+<p class="muted" style="margin-top:10px">演示管理员账号：admin / admin123（登录后可进入管理后台）</p></section>
+<section id="submit" class="panel"><h2>提交分销计划</h2>
+<form id="plan-form" class="form-row"><input id="plan-title" placeholder="计划标题，如：三亚潜水项目推广" required style="flex:1">
+<button class="btn primary small" type="submit">提交审核</button></form>
+<p class="muted" style="margin-top:10px">提交的计划由管理员在后台审核（PENDING → APPROVED/REJECTED）</p></section>
+<section class="panel"><h2>平台说明</h2>
+<p class="muted">本平台是「智能旅游分销系统」的数据中枢。前台仅开放计划提交等公开能力；用户画像、推荐明细、广告计费与佣金结算等后台数据，仅管理员可见。</p>
+<p class="muted" style="margin-top:8px">如需查看完整数据链路，请使用管理员账号登录并进入管理后台。</p></section>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 营销平台 · 前后端分离分层架构</footer>
+<div id="toast" class="toast"></div><script src="js/app.js"></script></body></html>

@@ -1,0 +1,15 @@
+package edu.travel.ota.model;
+public class Product {
+    private Long id; private String title; private String type; private String city;
+    private java.math.BigDecimal price; private Integer stock; private String status;
+    private Long supplierId; private java.util.Date createdAt;
+    public Long getId(){return id;} public void setId(Long v){id=v;}
+    public String getTitle(){return title;} public void setTitle(String v){title=v;}
+    public String getType(){return type;} public void setType(String v){type=v;}
+    public String getCity(){return city;} public void setCity(String v){city=v;}
+    public java.math.BigDecimal getPrice(){return price;} public void setPrice(java.math.BigDecimal v){price=v;}
+    public Integer getStock(){return stock;} public void setStock(Integer v){stock=v;}
+    public String getStatus(){return status;} public void setStatus(String v){status=v;}
+    public Long getSupplierId(){return supplierId;} public void setSupplierId(Long v){supplierId=v;}
+    public java.util.Date getCreatedAt(){return createdAt;} public void setCreatedAt(java.util.Date v){createdAt=v;}
+}

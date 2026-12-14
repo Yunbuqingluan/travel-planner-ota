@@ -1,0 +1,20 @@
+# ===== 敏感配置：数据库口令绝不入库 =====
+**/src/main/resources/db.properties
+
+# ===== 构建产物 =====
+**/target/
+**/*.war
+**/*.class
+
+# ===== IDE / 编辑器 =====
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# ===== 系统 / 日志 =====
+.DS_Store
+Thumbs.db
+*.log

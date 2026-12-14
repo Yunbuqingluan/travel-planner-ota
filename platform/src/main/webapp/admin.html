@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 - 营销平台</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="topbar">
+<div class="brand">◈ 管理后台 <small>仅管理员可见</small></div>
+<nav class="nav"><a href="admin.html" class="active">数据看板</a><a href="index.html">返回前台</a></nav>
+<div class="top-right"><span id="who" class="who">未登录</span><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<main class="container" id="main">
+<div id="gate" class="locked"><div class="loading">权限校验中…</div></div>
+<div id="admin-body" hidden>
+<div class="section-title">实时数据看板 <span class="badge"><a href="#" id="btn-refresh-stats">刷新</a></span></div>
+<div id="stats" class="stat-grid"><div class="loading">加载中…</div></div>
+<div class="section-title">用户画像与跨站推荐</div>
+<section class="panel"><div class="form-row"><input id="profile-openid" placeholder="输入 openid，如 demo-user / buyer1" value="demo-user" style="min-width:260px"><button id="btn-profile" class="btn primary small">查询画像与推荐</button></div><div id="profile-result"></div></section>
+<div class="section-title">审核管理 <span class="badge">PENDING → APPROVED / REJECTED</span></div>
+<section class="panel"><div id="audit-list"></div></section>
+<div class="section-title">分销会员</div>
+<section class="panel"><div id="member-list"></div></section>
+<div class="section-title">佣金结算记录 <span class="badge"><a href="#" id="btn-refresh-comm">刷新</a></span></div>
+<section class="panel"><div id="commission-list"></div></section>
+</div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 营销平台管理后台</footer>
+<div id="toast" class="toast"></div><script src="js/admin.js"></script></body></html>
