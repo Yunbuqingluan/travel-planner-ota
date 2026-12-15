@@ -53,5 +53,5 @@ else window.open(siteUrl('/'+rs+'/detail.html?id='+rf+'&promo='+encodeURICompone
 $('btn-search').onclick=function(){load($('q-dest').value.trim());};
 $('q-dest').onkeydown=function(e){if(e.key==='Enter')load($('q-dest').value.trim());};
 $('btn-all').onclick=function(){$('q-dest').value='';load('');};
-if(TA&&$('auth-panel'))TA.renderHeader();load('');loadRec();
+if(TA)TA.renderHeader();load('');loadRec();
 })();

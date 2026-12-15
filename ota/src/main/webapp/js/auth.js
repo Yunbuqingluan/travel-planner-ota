@@ -18,20 +18,25 @@ function toast(t,ok){
   e.textContent=t||'';e.className='toast show '+(ok?'ok':'err');
   setTimeout(function(){e.className='toast';},2600);
 }
-/* 详情页/订单页/确认页没有登录面板时自动补一个，保证任意页面都能登录 */
+/* 登录统一用居中遮罩弹窗：移除页面底部的静态表单，任意页面右上角按钮都能打开 */
 function ensurePanel(){
-  var p=document.getElementById('auth-panel');
-  if(p)return p;
-  p=document.createElement('section');
-  p.id='auth-panel';p.className='auth-panel';p.hidden=true;
-  p.innerHTML='<form id="auth-form">'+
-    '<input name="username" placeholder="用户名" required>'+
-    '<input name="password" type="password" placeholder="密码" required>'+
-    '<select name="action"><option value="login">登录</option><option value="register">注册游客</option></select>'+
-    '<button class="btn primary small" type="submit">提交</button></form>'+
-    '<p class="muted" style="font-size:12px;margin-top:8px">统一账号 · 一处注册四站通用 · 测试账号 tourist01 ~ tourist20 / tourist123</p>';
-  var host=document.querySelector('main')||document.body;
-  host.insertBefore(p,host.firstChild);
+  var old=document.getElementById('auth-panel');
+  if(old && old.getAttribute('data-modal')==='1') return old;
+  if(old && old.parentNode) old.parentNode.removeChild(old);
+  var p=document.createElement('div');
+  p.id='auth-panel';p.className='login-mask';p.setAttribute('data-modal','1');p.hidden=true;
+  p.innerHTML='<div class="login-box">'+
+    '<h3>登录 / 注册</h3>'+
+    '<form id="auth-form">'+
+      '<input name="username" placeholder="用户名" autocomplete="username" required>'+
+      '<input name="password" type="password" placeholder="密码" autocomplete="current-password" required>'+
+      '<select name="action"><option value="login">登录已有账号</option><option value="register">注册游客账号</option></select>'+
+      '<button class="btn primary" type="submit">提交</button>'+
+    '</form>'+
+    '<div class="hint">统一账号 · 一处注册四站通用<br>测试账号 tourist01 ~ tourist20 / tourist123</div>'+
+    '<button type="button" class="btn small" id="auth-close">关闭</button>'+
+  '</div>';
+  document.body.appendChild(p);
   return p;
 }
 var Auth={
@@ -69,9 +74,13 @@ var Auth={
       if(btnLogout)btnLogout.hidden=!(u&&u.username);
       if(btnLogin)btnLogin.hidden=!!(u&&u.username);
     }
+    function close(){panel.hidden=true;}
     paint(read());
     Auth.verify().then(function(u){paint(u);if(opt.onChange)opt.onChange(u);});
-    if(btnLogin)btnLogin.onclick=function(){panel.hidden=!panel.hidden;};
+    if(btnLogin)btnLogin.onclick=function(){panel.hidden=false;};
+    var closeBtn=document.getElementById('auth-close');
+    if(closeBtn)closeBtn.onclick=close;
+    panel.onclick=function(e){if(e.target===panel)close();};
     if(btnLogout)btnLogout.onclick=function(){Auth.logout();paint(null);if(opt.onChange)opt.onChange(null);location.reload();};
     if(form)form.onsubmit=function(e){
       e.preventDefault();
@@ -85,8 +94,7 @@ var Auth={
         if(opt.toast)opt.toast(j.message,j.code==='SUCCESS');
         if(j.code==='SUCCESS'&&action==='register'){f.elements['action'].value='login';return;}
         if(j.code==='SUCCESS'&&action==='login'){
-          if(panel)panel.hidden=true;
-          paint(read());if(opt.onChange)opt.onChange(read());
+          close();paint(read());if(opt.onChange)opt.onChange(read());
           location.reload();
         }
       }).catch(function(){toast('网络错误，请稍后重试',false);});

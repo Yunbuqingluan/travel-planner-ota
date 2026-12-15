@@ -26,6 +26,7 @@
 ## 身份机制
 
 - 四站均引入 `js/auth.js`（`window.TravelAuth`），统一调用平台 `/platform/api/auth`。
+- OTA / 攻略 / Vlog 的登录入口是右上角按钮打开的居中遮罩弹窗（与营销平台一致），页面底部不再放登录表单；详情页、订单页、确认页同样可打开，点遮罩或"关闭"退出。`guide/vlog/js/app.js` 无条件调用 `renderHeader()`，避免静态表单移除后弹窗不初始化。
 - 登录后返回 `token`（有效期 24h）和 `openid`（`u_用户名`），存浏览器 `localStorage.travel_auth`。
 - 页面加载时以 POST 方式 `verify` 校验 token（避免 token 出现在 URL），失效自动清除；各站业务（下单、订单、推荐、行为上报）由后端从 token 解析 openid，不再相信前端参数。
 - 平台首页 `portal.js` 将 `TOURIST` 归为游客视图，能看到公开推荐与四站导览，看不到后台数据。
