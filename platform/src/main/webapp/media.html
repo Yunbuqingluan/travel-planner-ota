@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>媒体结算 - 营销平台</title><link rel="stylesheet" href="css/style.css"><script src="js/config.js"></script></head>
+<body>
+<header class="topbar">
+<div class="brand">◈ 媒体结算 <small>流量主 · 曝光点击分成</small></div>
+<nav class="nav">
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin,webmaster">平台首页</a>
+<a href="media.html" data-page="media" data-roles="webmaster,admin">媒体结算</a>
+<a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
+<a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
+</nav>
+<div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<main class="container" id="page-body">
+<div id="gate"><div class="loading">身份校验中…</div></div>
+<div id="media-body" hidden>
+  <div class="view-banner"><div><h1 id="media-title">我的媒体结算</h1><p id="media-desc">加载中…</p></div><span class="chip" id="media-scope">媒体站视角</span></div>
+  <div class="scope-note" id="media-note">分成规则：平台对广告主收取的曝光/点击费用，按 70% 结算给流量所在媒体站；营销方可查看全站结算。</div>
+  <div class="section-title">结算概览 <span class="badge"><a href="#" id="btn-refresh">刷新</a></span></div>
+  <div id="summary" class="stat-grid"><div class="loading">加载中…</div></div>
+  <div class="section-title">按站点</div>
+  <section class="panel"><div class="m4-wrap"><div id="by-site">加载中…</div></div></section>
+  <div class="section-title">结算流水（逐笔可核对 ad_event）</div>
+  <section class="panel"><div class="m4-wrap"><div id="detail">加载中…</div></div></section>
+</div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 媒体结算 · 按站点隔离</footer>
+<div id="toast" class="toast"></div>
+<script src="js/portal.js"></script><script src="js/media.js"></script></body></html>

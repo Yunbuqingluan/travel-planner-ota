@@ -35,6 +35,10 @@ public class AuthServlet extends HttpServlet {
             if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可查看分销会员"); return; }
             write(resp,R.ok(service.listMembers())); return;
         }
+        if("accounts".equals(action)){
+            if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可管理会员"); return; }
+            write(resp,R.ok(new edu.travel.platform.dao.AccountDao().listAccounts())); return;
+        }
         write(resp,R.fail("INVALID_PARAM","未知 action"));
     }
     @Override protected void doPost(HttpServletRequest req,HttpServletResponse resp) throws IOException {
@@ -57,6 +61,20 @@ public class AuthServlet extends HttpServlet {
             // 角色白名单：TOURIST/SUPPLIER 可注册，ADMIN 拒绝（Dao 层再兜底）
             String role=m.get("role")==null?"TOURIST":String.valueOf(m.get("role"));
             write(resp,toR(service.register(username,password,role))); return;
+        }
+        if("accountCreate".equals(action)){
+            if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可新增会员"); return; }
+            String role=m.get("role")==null?"TOURIST":String.valueOf(m.get("role"));
+            String dn=m.get("displayName")==null?"":String.valueOf(m.get("displayName"));
+            boolean ok=new edu.travel.platform.dao.AccountDao().createAccount(username,password,role,dn);
+            write(resp,ok?R.ok("会员已创建",null):R.fail("ERROR","创建失败（用户名重复或参数非法）")); return;
+        }
+        if("accountUpdate".equals(action)){
+            if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可维护会员"); return; }
+            String dn=m.get("displayName")==null?"":String.valueOf(m.get("displayName"));
+            String status=m.get("status")==null?"":String.valueOf(m.get("status"));
+            boolean ok=new edu.travel.platform.dao.AccountDao().updateAccount(username,dn,status);
+            write(resp,ok?R.ok("会员已更新",null):R.fail("NOT_FOUND","账号不存在")); return;
         }
         if("login".equals(action)){
             Bop b=service.login(username,password);

@@ -1,10 +1,18 @@
 # 智能旅游分销系统（Smart Travel Distribution System）
 
-> Web 期末大作业 · 四站点联邦架构 · 第一个正式版本 v1.0
+> Web 期末大作业 · 四站点联邦架构 · 当前版本 v1.1.1（基于 v1.0 的体验与分销闭环增强）
 
 四个相互独立、各自独立数据库的网站，通过 HTTP API + appSecret 令牌鉴权串成一条完整的分销链路：**行为上报 → 用户画像 → 智能推荐 → 曝光点击幂等计费 → 佣金结算**。
 
 技术栈：Tomcat 10.1 + Jakarta EE 10 + JDK 17 + MySQL 8/9 + Maven WAR，零第三方运行时依赖（自研 JSON 序列化、HTTP 客户端、密码哈希工具）。
+
+## v1.1.1 更新摘要
+
+- 三站首页：搜索栏置顶、本站精选 + “查看全部”二级页、跨站推荐置底且只显示 4 条。
+- OTA：按机票/酒店/门票/美食/跟团游/接送机分区展示，每区 4 条并支持对应类型的全部页。
+- 收藏：卡片与详情页的“☆ 收藏”按钮清晰可见，支持“我的收藏”与“浏览足迹”。
+- 分销闭环：媒体站长结算隔离、素材与预算控制、会员画像管理、产品维度报表、下单上报 outbox 失败重试。
+- 账号与体验：真实注册登录、统一弹窗登录、角色与站点范围隔离、后台仅管理员可见、20+ 测试账号。
 
 ## 站点
 
@@ -25,7 +33,7 @@
 ## 并发与一致性难点
 
 - **库存原子扣减**：`UPDATE product SET stock=stock-? WHERE id=? AND stock>=? AND status='ON'`
-- **防重复预订**：唯一索引 `uk_openid_product(openid, product_id)`
+- **防重复预订**：生成列 `active_key` + 唯一索引 `uk_active_order`，仅 `SUCCESS` 订单参与唯一约束，取消后可重购
 - **事务边界**：扣库存与写订单同一 Connection，异常整体回滚
 - **幂等计费**：`ad_event` 唯一索引 + `INSERT IGNORE`，重复点击不重复计费
 - **佣金幂等**：`commission.order_no` 唯一键，重复结算返回 `settled=false`
@@ -48,9 +56,16 @@ mysql -uroot -p < 09_order_cancel_fix.sql
 mysql -uroot -p < 10_engagement_extend.sql
 mysql -uroot -p < 11_content_extend.sql
 mysql -uroot -p < 12_account_scope.sql
+mysql -uroot -p < 13_rich_test_data.sql
+mysql -uroot -p < 14_flight_extend.sql
+mysql -uroot -p < 15_webmaster_settlement.sql
+mysql -uroot -p < 16_material_budget.sql
+mysql -uroot -p < 17_member_profile_manage.sql
+mysql -uroot -p < 18_product_report.sql
+mysql -uroot -p < 19_track_outbox.sql
 ```
 
-> 09：修复取消订单后记录消失（仅 SUCCESS 参与唯一约束）；10：收藏与浏览足迹表；11：攻略/Vlog 正文扩写；12：划分账号适用范围，新增各站点管理员/资源方登录账号，并标注 `member` 表机器账号。四个迁移均可重复执行。
+> 09：修复取消订单后记录消失（仅 SUCCESS 参与唯一约束）；10：收藏与浏览足迹表；11：攻略/Vlog 正文扩写；12：划分账号适用范围，新增各站点管理员/资源方登录账号，并标注 `member` 表机器账号；13：批量补充演示数据；14：机票产品字段与 12 条航班数据；15：可登录媒体站长账号 + 曝光点击 70% 分成结算表；16：真实素材表 + 计划预算上限与超限停投；17：会员启用状态 + 画像维护审计；18：ad_event/commission 产品维度回填；19：跨站上报本地补偿队列。这些迁移均可重复执行。
 
 ### 2. 填写数据库连接（重要）
 每个站点的 `src/main/resources/db.properties` **未提交到仓库**（含本机数据库口令，已被 `.gitignore` 排除）。
@@ -70,10 +85,40 @@ mvn clean package -DskipTests   # 在每个站点目录执行
 将生成的 `target/*.war` 放入 Tomcat `webapps/`，JDK 17 启动即可。
 
 ### 4. 体验三种视角
-- 游客：用 `tourist01 / tourist123`（tourist01~tourist20 任意账号）在任一站点"登录/注册"，一处登录四站通用；也可不登录浏览公开内容。
-- 资源方：用 `supplier1 / supplier123`（另有 supplier2、supplier3）登录，只能看到自己的计划、推广码、投放活动与效果报表。
+- 游客：用 `tourist01 / tourist123`（tourist01~tourist40 任意账号）在任一站点"登录/注册"，一处登录四站通用；也可不登录浏览公开内容。
+- 资源方：用 `supplier1 / supplier123`（另有 supplier2~supplier6）登录，只能看到自己的计划、推广码、投放活动与效果报表。
 - 营销方：用 `admin / admin123` 登录，进入全站后台审核计划、管理投放、查看报表与佣金。
+- 媒体站长：用 `webmaster_guide / site123456`（或 `webmaster_vlog`）登录营销平台，进入「媒体结算」只看本站曝光点击分成。
+- 站点资源方：用 `ota_supplier / site123456` 登录 OTA，进入「分销计划」提交投放计划（素材 + 预算）。
 （均为公开的课程演示账号，非真实凭证；统一账号详见 `README-AUTH.md`，三视角详见 `README-ROLES.md`。）
+
+### 5. 演示数据规模（19 迁移后）
+
+| 数据 | 数量 | 用途 |
+|---|---|---|
+| OTA 产品 / 订单 | 48 / 27 | 多城市检索、分页、库存售罄与下架态、取消/完成订单 |
+| 其中 FLIGHT 机票 | 12（三亚 4） | “搜三亚机票 + 订三亚酒店”旗舰示例，含航班号与起降时间 |
+| 攻略 / Vlog | 20 / 17 | 列表分页、目的地筛选、详情正文、B 站播放源复用已验证链接 |
+| 游客 / 资源方账号 | 40 / 6 | 跨站登录、角色隔离、报表按资源方收缩 |
+| 推荐素材 | 30 | 目的地命中优先 + 通用兜底，含 2 条航班素材 |
+| 平台行为 / 画像 | 88 / 21 | OTA 搜索也上报；最近一次目的地写入画像并驱动跨站推荐 |
+| 分销计划 / 投放活动 | 12 / 16 | 待审、通过、驳回三种状态，推广码归因 |
+| 广告事件 / 佣金 | 49 / 23 | 曝光点击幂等计费、按天报表、佣金结算 |
+
+Vlog 新增条目复用 04 脚本中已验证有效的 B 站 BV 号，避免无效播放链接；13 脚本生成的图片路径复用现有 12 张实拍图，加载失败时前端自动露出 emoji 兜底。
+
+### 6. 媒体结算、计划预算与管理闭环（15~19 迁移）
+
+- **媒体站长**：`webmaster_guide / webmaster_vlog / site123456` 登录营销平台进入 `media.html`，只看本站曝光点击与 70% 分成结算（`media_settlement` 逐笔可核对 `ad_event`）；营销方 `admin` 可看全站。
+- **OTA 计划入口**：`ota_supplier / site123456` 登录 OTA 进入 `plans.html`，选真实素材（`material` 表）提交计划，资源方身份由登录账号推导、前端无法伪造 `supplierId`；预算数值化并有上限，计费到达上限自动停投。
+- **会员与画像管理**：营销后台 `admin.html` 可新增/改名/停用会员（停用即清令牌强制下线），可维护画像 `top_destination/behavior_count` 并记录维护人。
+- **产品维度报表**：`report.html` 新增「按产品/内容下钻」区块，展示点击、订单、广告收入与归因佣金。
+- **上报可靠性**：下单后的跨站 BUY 上报先落 `ota_db.track_outbox` 再发送，失败留队列、下次请求顺带重试（最多 3 次），不阻塞下单主流程。
+- 整改状态跟踪见 `output/旅客使用建议整改跟踪表.docx`（7 项遗漏 + 4 项不合理全部标注已解决）。
+
+**首页与二级页**：三站首页首屏是「为你推荐」（其他网站的广告，平台下发 6 条），其下只展示 6 条本站精选；点击「查看全部」进入 `all.html` 查看全量内容并使用搜索/筛选/分页。本站精选按“最近关注目的地”优先排序：OTA 搜索时写入同源 `localStorage.travel_last_search_dest`，未命中时取平台推荐第一条目的地；用户显式选择排序时不干预。
+
+**旗舰演示路径**：`tourist01/tourist123` 登录 → 进入 OTA「全部产品」页搜“三亚”并选“机票” → 选 HU7291 航班预订 → 再订“亚龙湾海景酒店3晚套餐” → 返回首页或打开攻略/Vlog，首页「精选」区优先展示三亚内容，「为你推荐」广告区前 5 条也是三亚。游客不登录时搜索不上报，推荐退化为公开热门素材。
 
 ## 编码方案（防中文乱码，四重保险）
 1. 所有静态 HTML/JS/CSS 带 UTF-8 BOM
@@ -82,7 +127,7 @@ mvn clean package -DskipTests   # 在每个站点目录执行
 4. 所有响应加 `Cache-Control: no-store` 禁缓存
 
 ## 接口速览
-- OTA: `GET /api/products?city=`, `POST /api/book`, `GET /api/orders?openid=`, `GET /api/recommend`, `POST /api/ad`
+- OTA: `GET /api/products?city=&type=`, `POST /api/book`, `GET /api/orders`, `GET /api/recommend`, `POST /api/track`, `POST /api/ad`
 - 平台: `/api/auth?action=register|login|verify|logout|me|role|members|isAdmin`, `/api/audit`, `/api/profile`, `/api/ad`, `/api/commission`, `/api/track`
   （统一账号：register 默认 TOURIST，可选 SUPPLIER，ADMIN 拒绝；verify 凭 token 换统一身份，四站共用；`/api/audit|/api/campaign|/api/report|/api/commission` 按角色过滤，详见 `README-AUTH.md` / `README-ROLES.md`）
 - M4 投放: `GET /api/campaign?action=public&promo=`, `GET/POST /api/campaign`, `GET /api/report?group=summary|plan|site|day`

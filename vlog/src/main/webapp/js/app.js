@@ -10,30 +10,41 @@ function toast(t,ok){var e=$('toast');e.textContent=t;e.className='toast show '+
 function api(p,o){var f=(TA&&TA.apiFetch)?TA.apiFetch:fetch;return f(BASE+p,o).then(function(r){return r.json();});}
 function post(p,obj){return api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});}
 function myOpenid(){return uid();}
-
-
-
-
 function reportView(c){post('/track',{openid:myOpenid(),site:SITE,eventType:'VIEW',destination:c.destination||'',refId:c.id});}
+
+var focusDest='',recDest='',allContent=[];
+function lastSearch(){try{return localStorage.getItem('travel_last_search_dest')||'';}catch(e){return '';}}
+function limitOf(){var el=$('content-list');return el?parseInt(el.getAttribute('data-limit')||'0',10):0;}
+function renderContent(list,limit,focus){
+// 首页按最近关注目的地优先；二级页用户手动筛选时不重排
+var view=focus?list.slice().sort(function(a,b){return (b.destination===focus)-(a.destination===focus);}):list.slice();
+if(limit>0)view=view.slice(0,limit);
+$('content-list').innerHTML=view.length?view.map(function(c){
+return '<article class="card"><div class="card-cover">'+window.coverHtml(c.coverUrl,COVER)+'<span class="ctag">视频</span></div>'+
+'<div class="card-body"><h3>'+esc(c.title)+'</h3><p class="summary">'+esc(c.summary||'')+'</p>'+
+'<div class="card-foot"><span class="city">'+esc(c.destination||'')+'</span><button class="btn primary small detail-btn" data-id="'+c.id+'">查看详情 →</button><button class="btn ghost small fav-btn" data-id="'+c.id+'">☆ 收藏</button></div></div></article>';
+}).join(''):'<div class="empty">暂无内容，换个目的地试试</div>';
+document.querySelectorAll('#content-list .detail-btn').forEach(function(b){b.onclick=function(){window.location.href='detail.html?id='+b.getAttribute('data-id');};});
+if(window.Engagement)document.querySelectorAll('#content-list .fav-btn').forEach(function(b){b.onclick=function(){Engagement.toggle(Number(b.getAttribute('data-id')));};});
+}
 function load(dest){
 $('content-list').innerHTML='<div class="loading">加载中…</div>';
 api('/contents'+(dest?'?dest='+encodeURIComponent(dest):'')).then(function(j){
 var list=j.code==='SUCCESS'?j.data:[];
-$('content-count').textContent=list.length;
-if(!list.length){$('content-list').innerHTML='<div class="empty">暂无内容，换个目的地试试</div>';return;}
-$('content-list').innerHTML=list.map(function(c){
-return '<article class="card"><div class="card-cover">'+window.coverHtml(c.coverUrl,COVER)+'<span class="ctag">视频</span></div>'+
-'<div class="card-body"><h3>'+esc(c.title)+'</h3><p class="summary">'+esc(c.summary||'')+'</p>'+
-'<div class="card-foot"><span class="city">'+esc(c.destination||'')+'</span><button class="btn primary small detail-btn" data-id="'+c.id+'">查看详情 →</button><button class="btn ghost small fav-btn" data-id="'+c.id+'">☆</button></div></div></article>';
-}).join('');
-document.querySelectorAll('.detail-btn').forEach(function(b){b.onclick=function(){window.location.href='detail.html?id='+b.getAttribute('data-id');};});
-if(window.Engagement)document.querySelectorAll('.fav-btn').forEach(function(b){b.onclick=function(){Engagement.toggle(Number(b.getAttribute('data-id')));};});
+allContent=list;
+if($('content-count'))$('content-count').textContent=list.length;
+renderContent(list,limitOf(),dest?'':focusDest);
 });}
 function loadRec(){
 api('/recommend').then(function(j){
 var list=j.code==='SUCCESS'?j.data:[];
-if(!$('rec-list'))return;
-$('rec-list').innerHTML=list.length?list.slice(0,6).map(function(r){
+recDest=list.length?(list[0].destination||''):'';
+focusDest=lastSearch()||recDest;
+var reason=$('rec-reason');
+if(reason)reason.textContent=focusDest?('其他网站精选 · 因你最近关注 '+focusDest):'其他网站精选 · 跨站行为画像';
+var tip=$('focus-tip');if(tip)tip.textContent=focusDest?('· 优先展示 '+focusDest+' 相关'):'';
+if($('rec-list')){
+$('rec-list').innerHTML=list.length?list.slice(0,4).map(function(r){
 var tag=r.site==='ota'?'OTA':(r.site==='guide'?'攻略':'Vlog');
 return '<article class="card"><div class="card-cover" style="background:linear-gradient(135deg,#FF8F00,#FFB74D)">✨<span class="ctag">推荐</span></div>'+
 '<div class="card-body"><h3>'+esc(r.title)+'</h3><p class="summary"><span class="tag">'+tag+'</span> '+esc(r.destination||'')+'</p>'+
@@ -49,9 +60,16 @@ if(rs==='ota')window.open(siteUrl('/ota/detail.html?id='+rf),'_blank');
 else window.open(siteUrl('/'+rs+'/detail.html?id='+rf+'&promo='+encodeURIComponent(promo||'')),'_blank');
 });
 };});
+}
+renderContent(allContent,limitOf(),focusDest);
 });}
-$('btn-search').onclick=function(){load($('q-dest').value.trim());};
-$('q-dest').onkeydown=function(e){if(e.key==='Enter')load($('q-dest').value.trim());};
-$('btn-all').onclick=function(){$('q-dest').value='';load('');};
-if(TA)TA.renderHeader();load('');loadRec();
+function syncAllLink(dest){var a=$('all-link');if(a)a.href='all.html'+(dest?'?dest='+encodeURIComponent(dest):'');}
+function reportSearch(dest){if(dest)localStorage.setItem('travel_last_search_dest',dest);return post('/track',{site:SITE,eventType:'SEARCH',destination:dest||'',refId:0}).catch(function(){return null;});}
+function doSearch(){var dest=$('q-dest')?$('q-dest').value.trim():'';if(dest)focusDest=dest;syncAllLink(dest);load(dest);reportSearch(dest).then(function(){loadRec();});}
+if($('btn-search'))$('btn-search').onclick=function(){doSearch();};
+if($('q-dest'))$('q-dest').onkeydown=function(e){if(e.key==='Enter')doSearch();};
+if($('btn-all'))$('btn-all').onclick=function(){$('q-dest').value='';doSearch();};
+try{var q=new URLSearchParams(location.search);if($('q-dest')&&q.get('dest'))$('q-dest').value=q.get('dest');}catch(e){}
+var initDest=($('q-dest')?$('q-dest').value.trim():'');if(initDest)focusDest=initDest;syncAllLink(initDest);
+if(TA)TA.renderHeader();load(initDest);loadRec();
 })();

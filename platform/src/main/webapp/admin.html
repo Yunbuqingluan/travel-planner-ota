@@ -33,11 +33,24 @@
   <div class="section-title">投放报表摘要 <span class="badge"><a href="report.html">完整报表 →</a></span></div>
   <section class="panel"><div id="report-brief" class="muted">加载中…</div></section>
 
-  <div class="section-title">用户画像与跨站推荐</div>
-  <section class="panel"><div class="form-row"><input id="profile-openid" placeholder="输入 openid，如 demo-user / buyer1" value="demo-user" style="min-width:260px"><button id="btn-profile" class="btn primary small">查询画像与推荐</button></div><div id="profile-result"></div></section>
+  <div class="section-title">用户画像与跨站推荐 <span class="badge">可维护 top_destination / 行为数</span></div>
+  <section class="panel">
+    <div class="form-row"><input id="profile-openid" placeholder="输入 openid，如 u_tourist01" value="u_tourist01" style="min-width:220px"><button id="btn-profile" class="btn primary small">查询画像与推荐</button></div>
+    <div id="profile-result"></div>
+    <div class="form-row" style="margin-top:12px;border-top:1px solid #E2E8F0;padding-top:12px">
+      <input id="pm-openid" placeholder="openid" value="u_tourist01" style="min-width:180px">
+      <input id="pm-dest" placeholder="常去目的地" value="三亚" style="width:130px">
+      <input id="pm-count" type="number" placeholder="行为数" value="10" style="width:110px">
+      <input id="pm-remark" placeholder="维护备注" style="min-width:160px">
+      <button id="btn-profile-save" class="btn primary small">保存画像</button>
+    </div>
+  </section>
 
-  <div class="section-title">分销会员</div>
-  <section class="panel"><div id="member-list"></div></section>
+  <div class="section-title">会员管理 <span class="badge">新增 / 改名 / 停用</span></div>
+  <section class="panel">
+    <div class="form-row"><input id="ac-user" placeholder="用户名" style="width:150px"><input id="ac-pass" placeholder="密码(≥4位)" style="width:150px"><select id="ac-role" class="ck-select"><option value="TOURIST">游客</option><option value="SUPPLIER">资源方</option></select><input id="ac-name" placeholder="显示名" style="width:150px"><button id="btn-account-create" class="btn primary small">新增会员</button></div>
+    <div id="member-list"></div>
+  </section>
 
   <div class="section-title">佣金结算记录 <span class="badge"><a href="#" id="btn-refresh-comm">刷新</a></span></div>
   <section class="panel"><div id="commission-list"></div></section>

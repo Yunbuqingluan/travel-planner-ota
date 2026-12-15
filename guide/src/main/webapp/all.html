@@ -1,0 +1,16 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全部攻略 - 旅游攻略网</title><link rel="stylesheet" href="css/style.css?v=fav20261215b"><script src="js/config.js"></script></head>
+<body>
+<header class="topbar">
+<div class="brand">📖 旅游攻略网</div>
+<nav class="nav"><a href="index.html">首页</a><a href="all.html" class="active">全部攻略</a><a href="favorites.html">收藏</a><a href="history.html">足迹</a></nav>
+<div class="top-right"><span id="who" class="who">未登录</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<main class="container" style="padding-top:24px">
+<div class="section-title">全部攻略 <span class="badge">共 <span id="content-count">-</span> 条</span><a href="index.html" class="btn small light" style="float:right">返回首页</a></div>
+<div class="searchbar"><input id="q-dest" placeholder="按目的地筛选，如：三亚 / 成都 / 丽江"><button id="btn-search" class="btn primary">筛选</button><button id="btn-all" class="btn light">全部</button></div>
+<div id="content-list" class="grid"><div class="loading">加载中…</div></div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 旅游攻略网 · <a href="support.html">客服</a> · <a href="policy.html">政策</a></footer>
+<div id="toast" class="toast"></div><script src="js/auth.js"></script><script src="js/engagement.js?v=fav20261215b"></script><script src="js/app.js?v=fav20261215b"></script></body></html>

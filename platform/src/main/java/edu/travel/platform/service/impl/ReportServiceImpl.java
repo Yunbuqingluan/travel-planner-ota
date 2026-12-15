@@ -7,5 +7,6 @@ public class ReportServiceImpl implements ReportService {
     @Override public List<?> byPlan(Long sid) { return dao.byPlan(sid); }
     @Override public List<?> bySite(Long sid) { return dao.bySite(sid); }
     @Override public List<?> byDay(Long sid) { return dao.byDay(sid); }
+    @Override public List<?> byProduct(Long sid) { return dao.byProduct(sid); }
     @Override public Map<String,Object> summary(Long sid) { return dao.summary(sid); }
 }

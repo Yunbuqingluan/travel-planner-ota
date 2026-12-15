@@ -33,11 +33,11 @@
 
 ## 测试账号
 
-| 账号 | 密码 | 角色 | 用途 |
-|------|------|------|------|
-| `tourist01` ~ `tourist20` | `tourist123` | TOURIST | 20 个游客测试账号，跨站体验统一身份 |
-| `supplier1/2/3` | `supplier123` | SUPPLIER | 资源方，看自己的计划/投放/佣金 |
-| `admin` | `admin123` | ADMIN | 营销方，全站审核/报表/后台 |
+| 账号                        | 密码            | 角色       | 用途                                           |
+| ------------------------- | ------------- | -------- | -------------------------------------------- |
+| `tourist01` ~ `tourist40` | `tourist123`  | TOURIST  | 40 个游客测试账号（08 脚本 20 个 + 13 脚本 20 个），跨站体验统一身份 |
+| supplier1 ~ `supplier6`   | `supplier123` | SUPPLIER | 资源方，看自己的计划/投放/佣金                             |
+| `admin`                   | `admin123`    | ADMIN    | 营销方，全站审核/报表/后台                               |
 
 公开注册入口：四站任意页面右上角"登录/注册"→ 切到"注册"，只能创建 TOURIST；`ADMIN` 角色注册一律拒绝（Dao 层白名单）。平台登录弹窗里的注册创建 SUPPLIER。
 
@@ -45,24 +45,24 @@
 
 系统里有**两张不同的账号表**，不要混用：
 
-| 表 | 用途 | 能否登录前台 |
-|----|------|--------------|
-| `account` | 人的统一登录账号，含 token/openid | 是 |
-| `member` | 跨站接口签名用的机器账号，`app_secret` 参与请求签名 | 否 |
+| 表         | 用途                               | 能否登录前台 |
+| --------- | -------------------------------- | ------ |
+| `account` | 人的统一登录账号，含 token/openid          | 是      |
+| `member`  | 跨站接口签名用的机器账号，`app_secret` 参与请求签名 | 否      |
 
-`member` 里的 `sanya_supplier` / `chengdu_supplier` / `lijiang_supplier` 是**资源方接口客户端身份**，`guide_webmaster` / `vlog_webmaster` 是**攻略网/Vlog 网站点客户端身份**，它们只用于 `HttpApiClient` 调用平台接口，不是管理员账号，也没有登录密码。12 迁移给它们加了 `account_type`（`SUPPLIER_CLIENT` / `SITE_CLIENT`）和 `site_scope` 字段以便区分。
+`member` 里的 `sanya_supplier` / `chengdu_supplier` / `lijiang_supplier` / `xiamen_supplier` / `hangzhou_supplier` / `xian_supplier` 是**资源方接口客户端身份**，`guide_webmaster` / `vlog_webmaster` 是**攻略网/Vlog 网站点客户端身份**，它们只用于 `HttpApiClient` 调用平台接口，不是管理员账号，也没有登录密码。12 迁移给它们加了 `account_type`（`SUPPLIER_CLIENT` / `SITE_CLIENT`）和 `site_scope` 字段以便区分；13 迁移补充后三个资源方机器账号及其对应的 `supplier4~6` 登录账号。
 
 `account` 表的角色按站点/职责拆开：
 
-| 账号 | 密码 | 角色 | site_scope | 作用 |
-|------|------|------|------------|------|
-| `admin` | `admin123` | `ADMIN` | PLATFORM | 营销平台管理员：审核分销计划、投放、全站报表与佣金 |
-| `supplier1~3` | `supplier123` | `SUPPLIER` | PLATFORM | 营销平台分销资源方：只看自己名下计划/活动/佣金 |
-| `ota_admin` | `site123456` | `SITE_ADMIN` | OTA | OTA 站管理员，只在 OTA 站点有效 |
-| `guide_admin` | `site123456` | `SITE_ADMIN` | GUIDE | 攻略站管理员，只在攻略站有效 |
-| `vlog_admin` | `site123456` | `SITE_ADMIN` | VLOG | Vlog 站管理员，只在 Vlog 站有效 |
-| `ota_supplier` / `guide_supplier` / `vlog_supplier` | `site123456` | `SITE_SUPPLIER` | OTA / GUIDE / VLOG | 各站点资源方，只在对应站点有效 |
-| `tourist01~20` | `tourist123` | `TOURIST` | ALL | 游客，四站通用 |
+| 账号                                                  | 密码            | 角色              | site_scope         | 作用                        |
+| --------------------------------------------------- | ------------- | --------------- | ------------------ | ------------------------- |
+| `admin`                                             | `admin123`    | `ADMIN`         | PLATFORM           | 营销平台管理员：审核分销计划、投放、全站报表与佣金 |
+| `supplier1~6`                                       | `supplier123` | `SUPPLIER`      | PLATFORM           | 营销平台分销资源方：只看自己名下计划/活动/佣金  |
+| `ota_admin`                                         | `site123456`  | `SITE_ADMIN`    | OTA                | OTA 站管理员，只在 OTA 站点有效      |
+| `guide_admin`                                       | `site123456`  | `SITE_ADMIN`    | GUIDE              | 攻略站管理员，只在攻略站有效            |
+| `vlog_admin`                                        | `site123456`  | `SITE_ADMIN`    | VLOG               | Vlog 站管理员，只在 Vlog 站有效     |
+| `ota_supplier` / `guide_supplier` / `vlog_supplier` | `site123456`  | `SITE_SUPPLIER` | OTA / GUIDE / VLOG | 各站点资源方，只在对应站点有效           |
+| `tourist01~40`                                      | `tourist123`  | `TOURIST`       | ALL                | 游客，四站通用                   |
 
 `SITE_ADMIN` / `SITE_SUPPLIER` 在营销平台按游客授权，看不到后台数据；三站顶栏会显示角色后缀（如"站点管理员"），营销平台顶栏显示 `用户名（展示名）`。
 
@@ -79,9 +79,16 @@
 ## 数据库变更
 
 `sql/08_unified_auth.sql`（在 01~07 之后执行）：
+
 - `account` 加 `openid` / `token` / `token_expire` 字段，`openid` 建唯一索引；
 - 已有账号补 `openid=u_用户名`；
 - 插入 20 个 TOURIST 测试用户。
+
+`sql/13_rich_test_data.sql`（在 01~12 之后执行，可重复运行）：
+
+- 账号：再补 20 个 TOURIST（tourist21~~40）和 3 个资源方登录账号（supplier4~~6），同步补 3 个 `member` 机器账号；
+- 角色验证：`supplier4/supplier123` 登录后只能看到厦门资源方的 1 个计划、2 条活动；`tourist21/tourist123` 可登录并查询订单；
+- 其他表只新增演示数据，不修改表结构、不覆盖既有业务记录。
 
 ## 全链路验证（2026-12-15 实测）
 

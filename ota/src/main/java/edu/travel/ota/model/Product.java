@@ -4,6 +4,9 @@ public class Product {
     private java.math.BigDecimal price; private Integer stock; private String status;
     private Long supplierId; private String coverUrl; private String departDate; private String specs;
     private String refundRule; private String includeDesc; private java.util.Date createdAt;
+    // FLIGHT 专属：出发/到达城市、航班号与起降时间
+    private String departureCity; private String arrivalCity; private String flightNo;
+    private String departTime; private String arriveTime;
     public Long getId(){return id;} public void setId(Long v){id=v;}
     public String getTitle(){return title;} public void setTitle(String v){title=v;}
     public String getType(){return type;} public void setType(String v){type=v;}
@@ -18,4 +21,9 @@ public class Product {
     public String getRefundRule(){return refundRule;} public void setRefundRule(String v){refundRule=v;}
     public String getIncludeDesc(){return includeDesc;} public void setIncludeDesc(String v){includeDesc=v;}
     public java.util.Date getCreatedAt(){return createdAt;} public void setCreatedAt(java.util.Date v){createdAt=v;}
+    public String getDepartureCity(){return departureCity;} public void setDepartureCity(String v){departureCity=v;}
+    public String getArrivalCity(){return arrivalCity;} public void setArrivalCity(String v){arrivalCity=v;}
+    public String getFlightNo(){return flightNo;} public void setFlightNo(String v){flightNo=v;}
+    public String getDepartTime(){return departTime;} public void setDepartTime(String v){departTime=v;}
+    public String getArriveTime(){return arriveTime;} public void setArriveTime(String v){arriveTime=v;}
 }

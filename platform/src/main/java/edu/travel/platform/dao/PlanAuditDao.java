@@ -12,12 +12,12 @@ public class PlanAuditDao {
                 ps.setLong(1, planId);
                 try (ResultSet rs = ps.executeQuery()) { if (rs.next()) return "DUPLICATE"; }
             }
-            String sql = "INSERT INTO plan_audit(plan_id,title,supplier_id,site,destination,budget,content_id,status) " +
-                    "VALUES(?,?,?,?,?,?,?,'PENDING')";
+            String sql = "INSERT INTO plan_audit(plan_id,title,supplier_id,site,destination,budget,budget_limit,content_id,status) " +
+                    "VALUES(?,?,?,?,?,?,?,?,'PENDING')";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 ps.setLong(1, planId); ps.setString(2, title); ps.setLong(3, supplierId);
                 ps.setString(4, site); ps.setString(5, destination); ps.setBigDecimal(6, budget);
-                ps.setLong(7, contentId); ps.executeUpdate();
+                ps.setBigDecimal(7, budget); ps.setLong(8, contentId); ps.executeUpdate();
             }
             return "SUCCESS";
         } catch (SQLException e) { return "ERROR"; }
@@ -32,7 +32,7 @@ public class PlanAuditDao {
     }
 
     public Map<String,Object> detail(long id) {
-        String sql = "SELECT id,plan_id,title,status,supplier_id,site,destination,budget,content_id,promo_code " +
+        String sql = "SELECT id,plan_id,title,status,supplier_id,site,destination,budget,budget_limit,budget_used,content_id,promo_code " +
                 "FROM plan_audit WHERE id=?";
         try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, id);
@@ -43,6 +43,7 @@ public class PlanAuditDao {
                     m.put("title", rs.getString("title")); m.put("status", rs.getString("status"));
                     m.put("supplierId", rs.getLong("supplier_id")); m.put("site", rs.getString("site"));
                     m.put("destination", rs.getString("destination")); m.put("budget", rs.getBigDecimal("budget"));
+                    m.put("budgetLimit", rs.getBigDecimal("budget_limit")); m.put("budgetUsed", rs.getBigDecimal("budget_used"));
                     m.put("contentId", rs.getLong("content_id")); m.put("promoCode", rs.getString("promo_code"));
                     return m;
                 }
@@ -72,7 +73,9 @@ public class PlanAuditDao {
                     m.put("title", rs.getString("title")); m.put("status", rs.getString("status"));
                     m.put("supplierId", rs.getLong("supplier_id")); m.put("supplier", rs.getString("supplier"));
                     m.put("site", rs.getString("site")); m.put("destination", rs.getString("destination"));
-                    m.put("budget", rs.getBigDecimal("budget")); m.put("contentId", rs.getLong("content_id"));
+                    m.put("budget", rs.getBigDecimal("budget"));
+                    m.put("budgetLimit", rs.getBigDecimal("budget_limit")); m.put("budgetUsed", rs.getBigDecimal("budget_used"));
+                    m.put("contentId", rs.getLong("content_id"));
                     m.put("promoCode", rs.getString("promo_code")); m.put("reviewer", rs.getString("reviewer"));
                     out.add(m);
                 }

@@ -18,6 +18,7 @@ public class ReportServlet extends HttpServlet {
         if ("plan".equals(group)) data = service.byPlan(sid);
         else if ("site".equals(group)) data = service.bySite(sid);
         else if ("day".equals(group)) data = service.byDay(sid);
+        else if ("product".equals(group)) data = service.byProduct(sid);
         else if ("summary".equals(group)) data = service.summary(sid);
         else {
             Map<String,Object> all = new LinkedHashMap<>();
@@ -25,6 +26,7 @@ public class ReportServlet extends HttpServlet {
             all.put("plans", service.byPlan(sid));
             all.put("sites", service.bySite(sid));
             all.put("days", service.byDay(sid));
+            all.put("products", service.byProduct(sid));
             data = all;
         }
         resp.setContentType("application/json;charset=UTF-8");

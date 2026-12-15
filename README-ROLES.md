@@ -18,13 +18,16 @@
 | supplier1 | supplier123 | 三亚海旅资源方（member_id=1） |
 | supplier2 | supplier123 | 成都美食资源方（member_id=2） |
 | supplier3 | supplier123 | 丽江文旅资源方（member_id=3） |
+| supplier4 | supplier123 | 厦门海景资源方（member_id=6，13 迁移新增） |
+| supplier5 | supplier123 | 杭州亲子资源方（member_id=7，13 迁移新增） |
+| supplier6 | supplier123 | 西安夜游资源方（member_id=8，13 迁移新增） |
 | admin | admin123 | 营销方管理员 |
 
 公开注册入口只能创建 SUPPLIER 账号，并自动创建 member 记录绑定 member_id；**无法注册 ADMIN**。这些均为课程演示账号，不涉及数据库口令。
 
 ## 三、数据库扩展
 
-执行顺序：`01 → 02 → 03 → 04 → 05 → 06 → 07`。
+执行顺序：`01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13`。角色隔离表结构由 07 引入，账号范围由 12 补全，13 只补充演示数据。
 
 `sql/07_role_extend.sql`：
 - `account` 增加 `member_id`、`display_name` 两列，把资源方账号与 `member` 表关联；
@@ -68,8 +71,9 @@
 
 - 游客访问 `/api/audit` → `FORBIDDEN`；游客导航只有"平台首页、推广落地页"。
 - 注册时传 `role=ADMIN` → 实际创建的是 SUPPLIER 账号，登录后角色仍为 SUPPLIER。
-- supplier1：`plans=[301]`、2 条活动、报表 1 个计划；supplier2：`plans=[302]`、1 条活动、报表 1 个计划；admin：`plans=[303,302,301]`、4 条活动、报表 3 个计划。
-- supplier1 提交计划自动绑定 `supplierId=1`，supplier2 看不到该计划；supplier1 调用审核接口返回 `FORBIDDEN`。
+- 07 基线：supplier1 只看 `[301]`、2 条活动；supplier2 只看 `[302]`、1 条活动；admin 看全部 3 个计划、4 条活动。
+- 13 数据后：admin 报表为 12 个计划（9 个已审核）、16 条活动、49 条广告事件；supplier4 只看到厦门 1 个计划、2 条活动，无法看到其他资源方数据。
+- supplier1 提交计划自动绑定自己的 `memberId`，其他资源方看不到该计划；资源方调用审核接口返回 `FORBIDDEN`。
 - 佣金列表：supplier1 只看到归属自己的记录。
 - 截图：`D:/shots/roles/`（游客首页、资源方首页/中心/报表、营销方首页/后台/报表），中文与布局正常。
 

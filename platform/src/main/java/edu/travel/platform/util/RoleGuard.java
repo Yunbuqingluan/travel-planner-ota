@@ -56,8 +56,14 @@ public final class RoleGuard {
 
     public static boolean isAdmin(HttpServletRequest req) { return "ADMIN".equals(role(req)); }
     public static boolean isSupplier(HttpServletRequest req) { return "SUPPLIER".equals(role(req)); }
+    public static boolean isWebmaster(HttpServletRequest req) { return "WEBMASTER".equals(role(req)); }
     /** 是否能进入分销后台（营销方或资源方） */
     public static boolean inBackstage(HttpServletRequest req) { return isAdmin(req) || isSupplier(req); }
+    /** 媒体站长归属站点；非媒体站长返回 null */
+    public static String siteScope(HttpServletRequest req) {
+        Object v = current(req).get("siteScope");
+        return v == null ? null : String.valueOf(v).toUpperCase();
+    }
 
     /** 资源方的数据归属 ID；未绑定 member 的资源方返回 null，调用方必须按“无数据”处理 */
     public static Long memberId(HttpServletRequest req) {

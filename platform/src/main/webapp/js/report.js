@@ -22,6 +22,9 @@ function load(admin){
     days.forEach(function(x){maxDay=Math.max(maxDay,Number(x.events));});
     $('by-day').innerHTML=days.length?('<table class="m4-table"><tr><th>日期</th><th>事件数</th><th>点击</th><th>趋势</th><th>收入</th></tr>'+
       days.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+x.events+'</td><td>'+x.clicks+'</td><td>'+bar(x.events,maxDay)+'</td><td class="money">¥'+esc(x.revenue)+'</td></tr>';}).join('')+'</table>'):'<p class="muted">暂无按日数据</p>';
+    var products=d.products||[];
+    $('by-product').innerHTML=products.length?('<table class="m4-table"><tr><th>产品/内容</th><th>产品ID</th><th>曝光/点击</th><th>订单</th><th>广告收入</th><th>归因佣金</th></tr>'+
+      products.map(function(x){return '<tr><td>'+esc(x.productTitle||'-')+'</td><td>'+esc(x.productId)+'</td><td>'+x.events+' / '+x.clicks+'</td><td>'+x.orders+'</td><td class="money">¥'+esc(x.revenue)+'</td><td class="money">¥'+esc(x.commission)+'</td></tr>';}).join('')+'</table>'):'<p class="muted">暂无产品维度数据（素材需绑定 ref_id 并产生归因事件）</p>';
   });
 }
 Portal.init({page:'report',roles:['SUPPLIER','ADMIN'],gateTitle:'效果报表需登录后查看',

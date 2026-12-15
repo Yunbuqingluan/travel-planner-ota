@@ -45,10 +45,41 @@ function loadProfile(){var oid=$('profile-openid').value.trim();
     });
   });
 }
-function loadMembers(){api('/auth?action=members').then(function(j){
+function loadMembers(){api('/auth?action=accounts').then(function(j){
   var list=j.code==='SUCCESS'?j.data:[];
-  $('member-list').innerHTML=list.map(function(m){return '<div class="order-row"><span>'+esc(m.username)+'</span><span class="muted">'+esc(m.role)+' · '+esc(m.status)+'</span></div>';}).join('');
+  if(!list.length){$('member-list').innerHTML='<p class="muted">暂无会员</p>';return;}
+  $('member-list').innerHTML='<table class="m4-table"><tr><th>用户名</th><th>角色</th><th>显示名</th><th>范围</th><th>画像目的地</th><th>状态</th><th>操作</th></tr>'+
+    list.map(function(m){
+      var dis="DISABLED"===String(m.status).toUpperCase();
+      var op='<button class="btn ghost small edit-acct" data-u="'+esc(m.username)+'" data-n="'+esc(m.displayName||'')+'">改名</button> '+
+             '<button class="btn '+(dis?'primary':'danger')+' small toggle-acct" data-u="'+esc(m.username)+'" data-s="'+(dis?'ACTIVE':'DISABLED')+'">'+(dis?'启用':'停用')+'</button>';
+      return '<tr><td>'+esc(m.username)+'</td><td>'+esc(m.role)+'</td><td>'+esc(m.displayName||'-')+'</td><td>'+esc(m.siteScope||'-')+'</td><td>'+esc(m.topDestination||'-')+'</td><td><span class="status-pill status-'+(dis?'REJECTED':'APPROVED')+'">'+esc(m.status||'ACTIVE')+'</span></td><td>'+op+'</td></tr>';
+    }).join('')+'</table>';
+  document.querySelectorAll('.edit-acct').forEach(function(b){b.onclick=function(){
+    var name=prompt('请输入新的显示名',b.getAttribute('data-n'));
+    if(name===null)return;
+    post('/auth?action=accountUpdate',{username:b.getAttribute('data-u'),displayName:name}).then(function(j){Portal.toast(j.message,j.code==='SUCCESS');loadMembers();});
+  };});
+  document.querySelectorAll('.toggle-acct').forEach(function(b){b.onclick=function(){
+    var s=b.getAttribute('data-s');
+    if(s==='DISABLED'&&!confirm('确认停用账号 '+b.getAttribute('data-u')+'？停用后其令牌立即失效。'))return;
+    post('/auth?action=accountUpdate',{username:b.getAttribute('data-u'),status:s}).then(function(j){Portal.toast(j.message,j.code==='SUCCESS');loadMembers();});
+  };});
 });}
+function saveProfile(){
+  var body={openid:$('pm-openid').value.trim(),topDestination:$('pm-dest').value.trim(),
+    behaviorCount:Number($('pm-count').value||0),remark:$('pm-remark').value.trim()};
+  if(!body.openid){Portal.toast('请填写 openid',false);return;}
+  api('/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(j){
+    Portal.toast(j.message,j.code==='SUCCESS');
+    if(j.code==='SUCCESS'){$('profile-openid').value=body.openid;loadProfile();loadMembers();}
+  });
+}
+function createAccount(){
+  var body={username:$('ac-user').value.trim(),password:$('ac-pass').value,role:$('ac-role').value,displayName:$('ac-name').value.trim()};
+  if(!body.username||!body.password){Portal.toast('请填写用户名与密码',false);return;}
+  post('/auth?action=accountCreate',body).then(function(j){Portal.toast(j.message,j.code==='SUCCESS');if(j.code==='SUCCESS')loadMembers();});
+}
 function loadCommissions(){api('/commission').then(function(j){
   var list=j.code==='SUCCESS'?j.data:[];
   $('commission-list').innerHTML=list.length?list.map(function(c){return '<div class="order-row"><span>'+esc(c.orderNo||'-')+' · '+esc(c.openid||'')+(c.promoCode?' · <span class="promo-code">'+esc(c.promoCode)+'</span>':'')+'</span><span>¥'+esc(c.baseAmount)+' × '+esc(c.rate)+'% = <strong class="money">¥'+esc(c.amount)+'</strong></span></div>';}).join(''):'<p class="muted">暂无佣金，去 OTA 预订后自动结算</p>';
@@ -60,6 +91,8 @@ Portal.init({page:'admin',roles:['ADMIN'],gateTitle:'需要营销方权限',
     $('btn-refresh-stats').onclick=function(e){e.preventDefault();loadStats();};
     $('btn-refresh-comm').onclick=function(e){e.preventDefault();loadCommissions();};
     $('btn-profile').onclick=loadProfile;
+    $('btn-profile-save').onclick=saveProfile;
+    $('btn-account-create').onclick=createAccount;
     loadStats();loadPlans();loadCampaigns();loadReportBrief();loadProfile();loadMembers();loadCommissions();
   }
 });

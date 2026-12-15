@@ -75,11 +75,14 @@ public class AccountDao {
                 ps.setString(1,username.trim());
                 try (ResultSet rs=ps.executeQuery()) {
                     if(!rs.next()) return new Bop("NOT_FOUND","账号不存在",null);
+                    String status = rs.getString("status");
+                    if(status != null && "DISABLED".equalsIgnoreCase(status)) return new Bop("DISABLED","账号已停用，请联系管理员",null);
                     if(!PasswordUtil.hash(password).equals(rs.getString("password_hash"))) return new Bop("BAD_PASSWORD","密码错误",null);
                     a=new Account(); a.setId(rs.getLong("id")); a.setUsername(rs.getString("username"));
                     a.setRole(rs.getString("role")); a.setCreatedAt(rs.getTimestamp("created_at"));
                     long mid = rs.getLong("member_id"); a.setMemberId(rs.wasNull() ? null : mid);
                     a.setDisplayName(rs.getString("display_name")); a.setOpenid(rs.getString("openid"));
+                    a.setSiteScope(rs.getString("site_scope"));
                 }
             }
             String token = "tk_" + UUID.randomUUID().toString().replace("-","");
@@ -91,6 +94,7 @@ public class AccountDao {
             data.put("username", a.getUsername()); data.put("role", a.getRole());
             data.put("openid", a.getOpenid()); data.put("token", token);
             data.put("memberId", a.getMemberId()); data.put("displayName", a.getDisplayName());
+            data.put("siteScope", a.getSiteScope());
             return new Bop("SUCCESS","登录成功", data);
         } catch (SQLException e) { return new Bop("ERROR","系统错误",null); }
         finally { if (c != null) { try { c.close(); } catch (SQLException ignored) {} } }
@@ -100,7 +104,7 @@ public class AccountDao {
     public Bop verify(String token) {
         if (token==null || token.trim().isEmpty()) return new Bop("INVALID_TOKEN","缺少令牌",null);
         try (Connection c=DBUtil.getConnection();
-             PreparedStatement ps=c.prepareStatement("SELECT username,role,openid,member_id,display_name FROM account WHERE token=? AND token_expire>NOW()")) {
+             PreparedStatement ps=c.prepareStatement("SELECT username,role,openid,member_id,display_name,site_scope FROM account WHERE token=? AND token_expire>NOW()")) {
             ps.setString(1,token.trim());
             try (ResultSet rs=ps.executeQuery()) {
                 if(!rs.next()) return new Bop("INVALID_TOKEN","登录已失效，请重新登录",null);
@@ -109,6 +113,7 @@ public class AccountDao {
                 data.put("openid", rs.getString("openid"));
                 long mid = rs.getLong("member_id"); if(!rs.wasNull()) data.put("memberId", mid);
                 data.put("displayName", rs.getString("display_name"));
+                data.put("siteScope", rs.getString("site_scope"));
                 return new Bop("SUCCESS","有效", data);
             }
         } catch (SQLException e) { return new Bop("ERROR","系统错误",null); }
@@ -130,5 +135,63 @@ public class AccountDao {
             }}
         } catch (SQLException e) { throw new RuntimeException(e); }
         return out;
+    }
+
+    /** 会员列表（可登录账号），含启用状态与画像摘要 */
+    public List<Map<String,Object>> listAccounts() {
+        List<Map<String,Object>> out=new ArrayList<>();
+        String sql="SELECT a.username,a.role,a.display_name,a.site_scope,a.status,a.openid," +
+                "p.top_destination,p.behavior_count FROM account a " +
+                "LEFT JOIN user_profile p ON p.openid=a.openid ORDER BY a.id";
+        try (Connection c=DBUtil.getConnection(); PreparedStatement ps=c.prepareStatement(sql)) {
+            try (ResultSet rs=ps.executeQuery()) { while(rs.next()){
+                Map<String,Object> m=new LinkedHashMap<>();
+                m.put("username",rs.getString("username")); m.put("role",rs.getString("role"));
+                m.put("displayName",rs.getString("display_name")); m.put("siteScope",rs.getString("site_scope"));
+                m.put("status",rs.getString("status")); m.put("openid",rs.getString("openid"));
+                m.put("topDestination",rs.getString("top_destination")); m.put("behaviorCount",rs.getInt("behavior_count"));
+                out.add(m);
+            }}
+        } catch (SQLException e) { throw new RuntimeException(e); }
+        return out;
+    }
+
+    /** 管理员新增会员（游客/资源方），返回是否成功 */
+    public boolean createAccount(String username,String password,String role,String displayName) {
+        if(username==null||username.trim().isEmpty()||password==null||password.length()<4) return false;
+        String r=(role==null||role.trim().isEmpty())?"TOURIST":role.trim().toUpperCase();
+        if(!"TOURIST".equals(r)&&!"SUPPLIER".equals(r)) return false;
+        try (Connection c=DBUtil.getConnection(); PreparedStatement ps=c.prepareStatement(
+                "INSERT INTO account(username,password_hash,role,openid,display_name,site_scope,status) VALUES(?,?,?,?,?,?, 'ACTIVE')")) {
+            ps.setString(1,username.trim()); ps.setString(2,PasswordUtil.hash(password));
+            ps.setString(3,r); ps.setString(4,"u_"+username.trim());
+            ps.setString(5,displayName==null||displayName.isEmpty()?username.trim():displayName);
+            ps.setString(6,"SUPPLIER".equals(r)?"PLATFORM":"ALL");
+            return ps.executeUpdate()==1;
+        } catch (SQLException e) { return false; }
+    }
+
+    /** 管理员修改会员昵称/角色/状态；status=DISABLED 时同时清 token 强制下线 */
+    public boolean updateAccount(String username,String displayName,String status) {
+        if(username==null||username.trim().isEmpty()) return false;
+        try (Connection c=DBUtil.getConnection()) {
+            int n;
+            if(displayName!=null && !displayName.isEmpty()) {
+                try (PreparedStatement ps=c.prepareStatement("UPDATE account SET display_name=? WHERE username=?")) {
+                    ps.setString(1,displayName); ps.setString(2,username.trim()); n=ps.executeUpdate();
+                }
+            } else n=1;
+            if(status!=null && ("ACTIVE".equalsIgnoreCase(status)||"DISABLED".equalsIgnoreCase(status))) {
+                try (PreparedStatement ps=c.prepareStatement("UPDATE account SET status=? WHERE username=?")) {
+                    ps.setString(1,status.toUpperCase()); ps.setString(2,username.trim()); ps.executeUpdate();
+                }
+                if("DISABLED".equalsIgnoreCase(status)) {
+                    try (PreparedStatement ps=c.prepareStatement("UPDATE account SET token=NULL,token_expire=NULL WHERE username=?")) {
+                        ps.setString(1,username.trim()); ps.executeUpdate();
+                    }
+                }
+            }
+            return n>0;
+        } catch (SQLException e) { return false; }
     }
 }

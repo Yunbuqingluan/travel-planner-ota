@@ -50,5 +50,15 @@
     <servlet-class>edu.travel.platform.controller.ReportServlet</servlet-class>
   </servlet>
   <servlet-mapping><servlet-name>ReportServlet</servlet-name><url-pattern>/api/report</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>MediaServlet</servlet-name>
+    <servlet-class>edu.travel.platform.controller.MediaServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>MediaServlet</servlet-name><url-pattern>/api/media</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>MaterialServlet</servlet-name>
+    <servlet-class>edu.travel.platform.controller.MaterialServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>MaterialServlet</servlet-name><url-pattern>/api/material</url-pattern></servlet-mapping>
 
 </web-app>

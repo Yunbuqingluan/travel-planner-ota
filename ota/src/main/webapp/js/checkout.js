@@ -24,7 +24,7 @@ for(var i=1;i<=7;i++){var d=new Date(today.getTime()+i*86400000);dates.push(iso(
 $('checkout').innerHTML=
 '<div class="checkout-grid"><section class="panel"><h2>行程信息</h2>'+
 '<div class="order-row"><span>产品</span><strong>'+esc(p.title)+'</strong></div>'+
-'<div class="order-row"><span>目的地</span><span>'+esc(p.city||'')+'</span></div>'+
+'<div class="order-row"><span>'+(p.type==='FLIGHT'?'航班':'目的地')+'</span><span>'+(p.type==='FLIGHT'?esc(p.departureCity||'')+' → '+esc(p.arrivalCity||p.city||'')+' · '+esc(p.flightNo||'')+' '+esc(p.departTime||'')+'-'+esc(p.arriveTime||''):esc(p.city||''))+'</span></div>'+
 '<div class="order-row"><span>单价</span><span>¥'+p.price+'</span></div>'+
 '<div class="order-row"><span>数量</span><span><input id="ck-qty" class="ck-qty" type="number" min="1" max="'+maxQty+'" value="'+qty+'"> 份 · 库存 '+p.stock+'</span></div>'+
 '<div class="order-row"><span>出发日期</span><select id="ck-date" class="ck-select">'+dates.map(function(d){return '<option value="'+d+'">'+d+'</option>';}).join('')+'</select></div>'+

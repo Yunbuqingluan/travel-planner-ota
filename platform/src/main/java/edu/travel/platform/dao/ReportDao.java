@@ -76,6 +76,40 @@ public class ReportDao {
         return out;
     }
 
+    /** 产品维度：曝光点击来自 ad_event.product_id，订单佣金来自 commission.product_id；用素材标题做展示名 */
+    public List<Map<String,Object>> byProduct(Long sid) {
+        String sql = "SELECT product_id," +
+                "COALESCE((SELECT m.title FROM material m WHERE m.ref_id=x.product_id LIMIT 1)," +
+                "(SELECT r.title FROM recommend_content r WHERE r.ref_id=x.product_id LIMIT 1),'产品'+x.product_id) product_title," +
+                "SUM(events) events,SUM(clicks) clicks,SUM(revenue) revenue," +
+                "SUM(orders) orders,SUM(commission) commission FROM (" +
+                "SELECT product_id,COUNT(*) events,SUM(event_type='CLICK') clicks," +
+                "SUM(CASE WHEN billed=1 THEN unit_price ELSE 0 END) revenue,0 orders,0 commission " +
+                "FROM ad_event WHERE product_id IS NOT NULL" + scope(sid) + " GROUP BY product_id " +
+                "UNION ALL " +
+                "SELECT product_id,0,0,0,COUNT(*) orders,SUM(amount) commission " +
+                "FROM commission WHERE product_id IS NOT NULL" + (sid == null ? "" : " AND member_id=?") +
+                " GROUP BY product_id) x GROUP BY product_id ORDER BY SUM(events+orders) DESC";
+        List<Map<String,Object>> out = new ArrayList<>();
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            int i=1;
+            if (sid != null) ps.setLong(i++, sid);      // ad_event scope 的 plan_id 子查询参数
+            if (sid != null) ps.setLong(i++, sid);      // commission.member_id
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String,Object> x = new LinkedHashMap<>();
+                    x.put("productId", rs.getLong("product_id"));
+                    x.put("productTitle", rs.getString("product_title"));
+                    x.put("events", rs.getLong("events")); x.put("clicks", rs.getLong("clicks"));
+                    x.put("revenue", rs.getBigDecimal("revenue")); x.put("orders", rs.getLong("orders"));
+                    x.put("commission", rs.getBigDecimal("commission"));
+                    out.add(x);
+                }
+            }
+        } catch (SQLException ignored) {}
+        return out;
+    }
+
     public Map<String,Object> summary(Long sid) {
         Map<String,Object> m = new LinkedHashMap<>();
         String ps = sid == null ? "" : " WHERE supplier_id=?";

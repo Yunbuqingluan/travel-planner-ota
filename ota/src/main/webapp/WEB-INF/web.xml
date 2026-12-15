@@ -32,6 +32,11 @@
   </servlet>
   <servlet-mapping><servlet-name>RecommendServlet</servlet-name><url-pattern>/api/recommend</url-pattern></servlet-mapping>
   <servlet>
+    <servlet-name>TrackServlet</servlet-name>
+    <servlet-class>edu.travel.ota.controller.TrackServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>TrackServlet</servlet-name><url-pattern>/api/track</url-pattern></servlet-mapping>
+  <servlet>
     <servlet-name>AdServlet</servlet-name>
     <servlet-class>edu.travel.ota.controller.AdServlet</servlet-class>
   </servlet>
@@ -42,4 +47,9 @@
     <servlet-class>edu.travel.ota.controller.EngagementServlet</servlet-class>
   </servlet>
   <servlet-mapping><servlet-name>EngagementServlet</servlet-name><url-pattern>/api/engagement</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>PlanServlet</servlet-name>
+    <servlet-class>edu.travel.ota.controller.PlanServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>PlanServlet</servlet-name><url-pattern>/api/plan</url-pattern></servlet-mapping>
 </web-app>

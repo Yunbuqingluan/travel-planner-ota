@@ -59,6 +59,9 @@ public class ProductDao {
         p.setSpecs(rs.getString("specs")); p.setRefundRule(rs.getString("refund_rule"));
         p.setIncludeDesc(rs.getString("include_desc"));
         long sid = rs.getLong("supplier_id"); if(!rs.wasNull()) p.setSupplierId(sid);
+        p.setDepartureCity(rs.getString("departure_city")); p.setArrivalCity(rs.getString("arrival_city"));
+        p.setFlightNo(rs.getString("flight_no")); p.setDepartTime(rs.getString("depart_time"));
+        p.setArriveTime(rs.getString("arrive_time"));
         p.setCreatedAt(rs.getTimestamp("created_at"));
         return p;
     }

@@ -16,17 +16,28 @@ public class AuditServlet extends HttpServlet {
         write(resp,R.ok(service.list(sid)));
     }
     @Override protected void doPost(HttpServletRequest req,HttpServletResponse resp) throws IOException {
-        if(!RoleGuard.inBackstage(req)){ RoleGuard.deny(resp,"请先登录资源方或营销方账号"); return; }
+        String action0 = req.getParameter("action");
+        boolean siteSubmit = "submit".equals(action0) && "SITE_SUPPLIER".equals(RoleGuard.role(req));
+        if(!RoleGuard.inBackstage(req) && !siteSubmit){ RoleGuard.deny(resp,"请先登录资源方或营销方账号"); return; }
         String username = s(RoleGuard.current(req).get("username"));
         String body=new String(req.getInputStream().readAllBytes(),StandardCharsets.UTF_8);
         Map<String,Object> m=JsonUtil.parseObject(body);
         String action=req.getParameter("action"); Bop b;
         if("submit".equals(action)){
             long supplierId;
-            if (RoleGuard.isSupplier(req)) {
+            String callerRole = RoleGuard.role(req);
+            boolean siteSupplier = "SITE_SUPPLIER".equals(callerRole);
+            if (RoleGuard.isSupplier(req) || siteSupplier) {
                 Long mid = RoleGuard.memberId(req);
+                if (mid == null) {
+                    // 站点资源方账号未绑定 member 时，按站点归属取一个资源方机器账号，绝不信任前端
+                    String scope = RoleGuard.siteScope(req);
+                    if (siteSupplier && "OTA".equalsIgnoreCase(String.valueOf(scope))) mid = 1L;
+                    else if (siteSupplier && "GUIDE".equalsIgnoreCase(String.valueOf(scope))) mid = 2L;
+                    else if (siteSupplier && "VLOG".equalsIgnoreCase(String.valueOf(scope))) mid = 3L;
+                }
                 if (mid == null) { RoleGuard.deny(resp,"资源方账号未绑定分销身份，请联系营销方"); return; }
-                supplierId = mid; // 不信任前端传来的 supplierId
+                supplierId = mid; // 身份从账号推导，前端 supplierId 一律忽略
             } else {
                 supplierId = m.get("supplierId")==null ? 1 : Long.parseLong(s(m.get("supplierId")));
             }
@@ -36,8 +47,18 @@ public class AuditServlet extends HttpServlet {
             String destination=s(m.get("destination"));
             String budget=s(m.get("budget")); if(budget.isEmpty()) budget="0";
             long contentId=m.get("contentId")==null?0:Long.parseLong(s(m.get("contentId")));
+            // 素材优先：materialId 必须真实存在，避免前端伪造素材
+            long materialId=m.get("materialId")==null?0:Long.parseLong(s(m.get("materialId")));
+            if(materialId>0){
+                Long exists=new edu.travel.platform.dao.MaterialDao().findId(materialId);
+                if(exists==null){ RoleGuard.deny(resp,"所选素材不存在"); return; }
+                contentId=materialId;
+            }
             if(contentId<=0) contentId=1;
-            b=service.submit(planId,title,supplierId,site,destination,new BigDecimal(budget),contentId);
+            BigDecimal bd;
+            try { bd=new BigDecimal(budget); } catch(Exception e){ bd=BigDecimal.ZERO; }
+            if(bd.compareTo(BigDecimal.ZERO)<=0){ RoleGuard.deny(resp,"预算必须大于 0"); return; }
+            b=service.submit(planId,title,supplierId,site,destination,bd,contentId);
         } else if("review".equals(action)){
             if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"审核计划仅营销方可操作"); return; }
             long id=m.get("id")==null?0:Long.parseLong(s(m.get("id")));
