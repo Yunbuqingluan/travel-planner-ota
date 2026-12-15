@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推广活动 - 营销平台</title><link rel="stylesheet" href="css/style.css"><script src="js/config.js"></script></head>
+<body>
+<header class="topbar">
+<div class="brand">◈ 推广落地页 <small>凭推广码查看活动</small></div>
+<nav class="nav">
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin">平台首页</a>
+<a href="partner.html" data-page="partner" data-roles="supplier,admin">资源方中心</a>
+<a href="campaigns.html" data-page="campaigns" data-roles="supplier,admin">投放活动</a>
+<a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
+<a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
+<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin">推广落地页</a>
+</nav>
+<div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<main class="container" id="page-body">
+  <div class="view-banner"><div><h1>推广活动详情</h1><p>输入资源方提供的推广码，查看活动主题、投放站点与落地位置，再前往对应站点体验。此页对游客公开，不展示后台数据。</p></div><span class="chip">公开视图</span></div>
+  <div class="section-title">查询推广活动</div>
+  <section class="panel"><div class="form-row"><input id="landing-code" placeholder="输入推广码，如 PROMO-SANYA-DIVE" style="min-width:320px"><button id="landing-query" class="btn primary small">查询</button></div>
+    <div id="landing-result" class="muted">示例推广码：PROMO-SANYA-DIVE · PROMO-CHENGDU-FOOD · PROMO-LIJIANG-VLOG</div></section>
+  <div class="section-title">前往四站体验</div>
+  <div class="quick-grid">
+    <a class="quick-card" href="/ota/"><div class="qi">🎫</div><h3>OTA 订票网</h3><p>浏览产品并下单，查看行程详情与真实评价</p></a>
+    <a class="quick-card" href="/guide/"><div class="qi">🧭</div><h3>旅游攻略网</h3><p>按目的地查看攻略内容</p></a>
+    <a class="quick-card" href="/vlog/"><div class="qi">🎬</div><h3>旅游 Vlog 网</h3><p>观看旅行短视频，发现真实目的地</p></a>
+  </div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 推广落地页 · 公开内容</footer>
+<div id="toast" class="toast"></div>
+<script src="js/portal.js"></script><script src="js/landing.js"></script></body></html>

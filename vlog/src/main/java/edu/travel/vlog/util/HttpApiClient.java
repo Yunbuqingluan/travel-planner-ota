@@ -18,6 +18,9 @@ public final class HttpApiClient {
                 sec = p.getProperty("app.secret", "");
             }
         } catch (Exception ignored) {}
+        // 环境变量优先，便于部署到非本地环境
+        String envBase = System.getenv("TRAVEL_PLATFORM_BASE");
+        if (envBase != null && !envBase.trim().isEmpty()) base = envBase.trim();
         BASE = base; APP_ID = id; SECRET = sec;
     }
     private HttpApiClient() {}

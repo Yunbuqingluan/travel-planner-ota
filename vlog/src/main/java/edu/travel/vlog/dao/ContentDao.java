@@ -22,6 +22,8 @@ public class ContentDao {
         c.setVideoUrl(rs.getString("video_url")); c.setDestination(rs.getString("destination"));
         c.setCoverUrl(rs.getString("cover_url"));
         long a=rs.getLong("author_id"); if(!rs.wasNull()) c.setAuthorId(a);
+        c.setAuthorName(rs.getString("author_name")); c.setDuration(rs.getString("duration"));
+        int vc = rs.getInt("view_count"); if(!rs.wasNull()) c.setViewCount(vc);
         c.setStatus(rs.getString("status")); c.setCreatedAt(rs.getTimestamp("created_at"));
         return c;
     }

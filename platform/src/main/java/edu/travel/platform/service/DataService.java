@@ -7,7 +7,11 @@ public interface DataService {
     UserProfile profile(String openid);
     List<RecommendContent> recommend(String openid);
     boolean adBill(String openid, long contentId, String eventType);
+    boolean adBill(String openid, long contentId, String eventType, String promoCode);
     boolean settle(String orderNo, String openid, Long memberId, BigDecimal base, BigDecimal rate);
+    boolean settle(String orderNo, String openid, Long memberId, BigDecimal base, BigDecimal rate,
+                   Long planId, String promoCode);
     List<Commission> commissions();
+    List<Commission> commissions(Long memberId);
     Map<String,Object> stats();
 }

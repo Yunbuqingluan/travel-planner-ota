@@ -1,0 +1,29 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投放活动 - 营销平台</title><link rel="stylesheet" href="css/style.css"><script src="js/config.js"></script></head>
+<body>
+<header class="topbar">
+<div class="brand">◈ 投放活动 <small>计划审核通过后自动生成</small></div>
+<nav class="nav">
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin">平台首页</a>
+<a href="partner.html" data-page="partner" data-roles="supplier,admin">资源方中心</a>
+<a href="campaigns.html" data-page="campaigns" data-roles="supplier,admin">投放活动</a>
+<a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
+<a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
+<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin">推广落地页</a>
+</nav>
+<div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+</header>
+<main class="container" id="page-body">
+<div id="gate"><div class="loading">身份校验中…</div></div>
+<div id="campaign-body" hidden>
+  <div class="view-banner"><div><h1 id="campaign-title">我的投放活动</h1><p id="campaign-desc">加载中…</p></div><span class="chip" id="campaign-scope">资源方视角</span></div>
+  <div class="scope-note" id="campaign-note">只显示当前资源方名下计划生成的投放活动；启停操作同样受身份限制。</div>
+  <div class="step-flow"><span>① 提交计划</span><i>→</i><span>② 营销方审核</span><i>→</i><span>③ 自动生成推广码与投放位</span><i>→</i><span>④ 启停投放</span></div>
+  <div class="section-title">活动列表 <span class="badge"><a href="#" id="btn-refresh">刷新</a></span></div>
+  <section class="panel"><div class="m4-wrap"><div id="campaign-list">加载中…</div></div></section>
+</div>
+</main>
+<footer class="footer">© 2026 智能旅游分销系统 · 投放活动 · 按身份隔离</footer>
+<div id="toast" class="toast"></div>
+<script src="js/portal.js"></script><script src="js/campaigns.js"></script></body></html>

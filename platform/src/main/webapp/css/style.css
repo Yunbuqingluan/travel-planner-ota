@@ -59,6 +59,47 @@ a{color:inherit;text-decoration:none;}
 .feature-card .fi{font-size:40px;margin-bottom:10px;}
 .feature-card h3{color:var(--primary-dark);margin-bottom:8px;}
 .feature-card p{color:var(--muted);font-size:13px;}
+/* ===== 三视角角色化 UI ===== */
+.m4-table{width:100%;border-collapse:collapse;font-size:13px;}
+.m4-table th,.m4-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}
+.m4-table th{color:var(--muted);font-weight:600;background:var(--bg);}
+.m4-table tr:hover td{background:#FAFCFA;}
+.m4-wrap{overflow-x:auto;}
+.promo-code{font-family:Consolas,Monaco,monospace;background:var(--primary-light);color:var(--primary-dark);padding:3px 8px;border-radius:6px;font-size:12px;}
+.money{color:var(--primary-dark);font-weight:700;}
+.bar-track{height:8px;background:var(--line);border-radius:5px;overflow:hidden;min-width:90px;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:5px;}
+.step-flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;}
+.step-flow span{background:var(--primary-light);color:var(--primary-dark);padding:7px 13px;border-radius:18px;font-size:13px;}
+.step-flow i{color:var(--muted);font-style:normal;}
+.copy-btn{cursor:pointer;border:none;background:none;color:var(--primary);font-size:12px;margin-left:6px;}
+.role-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:14px;font-size:12px;white-space:nowrap;}
+.view-banner{background:linear-gradient(120deg,var(--primary-dark),var(--primary));color:#fff;border-radius:16px;padding:28px 30px;margin:22px 0 8px;display:flex;justify-content:space-between;gap:20px;align-items:center;}
+.view-banner h1{font-size:27px;margin-bottom:6px;}
+.view-banner p{opacity:.92;font-size:14px;max-width:720px;}
+.view-banner .chip{background:rgba(255,255,255,.18);padding:7px 13px;border-radius:18px;font-size:12px;white-space:nowrap;}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:16px 0 24px;}
+.quick-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;display:block;transition:.2s;box-shadow:0 3px 12px rgba(0,0,0,.04);}
+.quick-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(46,125,50,.14);border-color:#C8E6C9;}
+.quick-card .qi{font-size:28px;line-height:1;}
+.quick-card h3{font-size:16px;color:var(--primary-dark);margin:9px 0 4px;}
+.quick-card p{font-size:12px;color:var(--muted);}
+.scope-note{background:var(--primary-light);border-left:4px solid var(--primary);padding:11px 14px;border-radius:6px;color:var(--primary-dark);font-size:13px;margin:12px 0;}
+.gate-card{max-width:540px;margin:64px auto;text-align:center;background:#fff;border-radius:16px;padding:42px;box-shadow:0 6px 24px rgba(0,0,0,.06);}
+.gate-card .icon{font-size:50px;margin-bottom:12px;}
+.gate-card h2{color:var(--primary-dark);margin-bottom:10px;}
+.gate-card p{color:var(--muted);font-size:13px;margin:8px 0;}
+.gate-card .btn{margin-top:18px;}
+.login-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:flex;align-items:center;justify-content:center;}
+.login-mask[hidden]{display:none;}
+.login-box{background:#fff;border-radius:16px;padding:28px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.login-box h3{color:var(--primary-dark);font-size:20px;margin-bottom:12px;}
+.login-box input,.login-box select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:14px;}
+.login-box .btn{width:100%;margin-top:10px;}
+.login-box .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.9;}
+.demo-account{background:var(--bg);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--muted);margin-top:8px;}
+.demo-account b{color:var(--primary-dark);}
+.section-title .badge a{color:var(--primary);}
 @media(max-width:768px){
   .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px;}
   .nav{order:3;width:100%;justify-content:center;flex-wrap:wrap;}

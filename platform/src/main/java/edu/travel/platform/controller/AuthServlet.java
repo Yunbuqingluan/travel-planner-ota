@@ -1,22 +1,38 @@
 package edu.travel.platform.controller;
 import edu.travel.platform.dto.*; import edu.travel.platform.service.*; import edu.travel.platform.service.impl.*;
-import edu.travel.platform.util.JsonUtil; import edu.travel.platform.util.AdminGuard;
-import jakarta.servlet.http.*; import java.io.IOException; import java.nio.charset.StandardCharsets; import java.util.Map;
+import edu.travel.platform.util.JsonUtil; import edu.travel.platform.util.RoleGuard;
+import jakarta.servlet.http.*; import java.io.IOException; import java.nio.charset.StandardCharsets; import java.util.*;
 public class AuthServlet extends HttpServlet {
     private final AuthService service=new AuthServiceImpl();
     private void write(HttpServletResponse resp,R r) throws IOException { resp.getWriter().write(JsonUtil.toJson(r)); }
     private R toR(Bop b){ return "SUCCESS".equals(b.getCode())?R.ok(b.getMessage(),b.getData()):R.fail(b.getCode(),b.getMessage()); }
+    private static Map<String,Object> asMap(Object d){
+        Map<String,Object> m=new LinkedHashMap<>();
+        if (d instanceof Map) { for (Map.Entry<?,?> e : ((Map<?,?>)d).entrySet()) m.put(String.valueOf(e.getKey()), e.getValue()); }
+        return m;
+    }
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse resp) throws IOException {
         String action=req.getParameter("action");
-        if("me".equals(action)){
-            Object u=req.getSession().getAttribute("user");
-            if(u==null){ write(resp,R.fail("NOT_LOGIN","未登录")); return; }
-            write(resp,R.ok(u)); return;
+        if("verify".equals(action)){
+            // 供其他站凭 token 换取统一身份（四站同源，token 存 localStorage）
+            write(resp,toR(service.verify(req.getParameter("token")))); return;
         }
-        if("logout".equals(action)){ req.getSession().invalidate(); write(resp,R.ok("已退出",null)); return; }
-        if("isAdmin".equals(action)){ write(resp,R.ok(AdminGuard.isAdmin(req))); return; }
+        if("me".equals(action) || "role".equals(action)){
+            Map<String,Object> me = RoleGuard.current(req);
+            if("VISITOR".equals(String.valueOf(me.get("role")))) { write(resp,R.fail("NOT_LOGIN","未登录")); return; }
+            Map<String,Object> safe = new LinkedHashMap<>();
+            safe.put("username", me.get("username")); safe.put("role", me.get("role"));
+            safe.put("openid", me.get("openid")); safe.put("memberId", me.get("memberId")); safe.put("displayName", me.get("displayName"));
+            write(resp,R.ok(safe)); return;
+        }
+        if("logout".equals(action)){
+            String token=req.getParameter("token");
+            if(token!=null && !token.isEmpty()) service.logout(token);
+            req.getSession().invalidate(); write(resp,R.ok("已退出",null)); return;
+        }
+        if("isAdmin".equals(action)){ write(resp,R.ok(RoleGuard.isAdmin(req))); return; }
         if("members".equals(action)){
-            if(!AdminGuard.isAdmin(req)){ AdminGuard.deny(resp); return; }
+            if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可查看分销会员"); return; }
             write(resp,R.ok(service.listMembers())); return;
         }
         write(resp,R.fail("INVALID_PARAM","未知 action"));
@@ -27,13 +43,29 @@ public class AuthServlet extends HttpServlet {
         Map<String,Object> m=JsonUtil.parseObject(body);
         String username=m.get("username")==null?"":String.valueOf(m.get("username"));
         String password=m.get("password")==null?"":String.valueOf(m.get("password"));
+        // 服务端站点用 POST 校验令牌，避免 token 出现在 URL/访问日志里
+        if("verify".equals(action)){
+            String token=m.get("token")==null?"":String.valueOf(m.get("token"));
+            write(resp,toR(service.verify(token))); return;
+        }
+        if("logout".equals(action)){
+            String token=m.get("token")==null?"":String.valueOf(m.get("token"));
+            if(!token.isEmpty()) service.logout(token);
+            req.getSession().invalidate(); write(resp,R.ok("已退出",null)); return;
+        }
         if("register".equals(action)){
-            String role=m.get("role")==null?"WEBMASTER":String.valueOf(m.get("role"));
-            write(resp,toR(service.register(username,password,role)));
-        } else if("login".equals(action)){
+            // 角色白名单：TOURIST/SUPPLIER 可注册，ADMIN 拒绝（Dao 层再兜底）
+            String role=m.get("role")==null?"TOURIST":String.valueOf(m.get("role"));
+            write(resp,toR(service.register(username,password,role))); return;
+        }
+        if("login".equals(action)){
             Bop b=service.login(username,password);
-            if("SUCCESS".equals(b.getCode())) req.getSession().setAttribute("user",b.getData());
-            write(resp,toR(b));
-        } else write(resp,R.fail("INVALID_PARAM","未知 action"));
+            if("SUCCESS".equals(b.getCode())) {
+                Map<String,Object> u = asMap(b.getData());
+                req.getSession().setAttribute("user",u);
+            }
+            write(resp,toR(b)); return;
+        }
+        write(resp,R.fail("INVALID_PARAM","未知 action"));
     }
 }

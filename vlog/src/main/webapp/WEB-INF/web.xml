@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
@@ -36,4 +36,10 @@
     <servlet-class>edu.travel.vlog.controller.AdServlet</servlet-class>
   </servlet>
   <servlet-mapping><servlet-name>AdServlet</servlet-name><url-pattern>/api/ad</url-pattern></servlet-mapping>
+
+  <servlet>
+    <servlet-name>EngagementServlet</servlet-name>
+    <servlet-class>edu.travel.vlog.controller.EngagementServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>EngagementServlet</servlet-name><url-pattern>/api/engagement</url-pattern></servlet-mapping>
 </web-app>

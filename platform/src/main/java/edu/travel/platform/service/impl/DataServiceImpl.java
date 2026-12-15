@@ -14,9 +14,14 @@ public class DataServiceImpl implements DataService {
     public UserProfile profile(String openid){ return dao.profile(openid); }
     public List<RecommendContent> recommend(String openid){ return dao.recommend(openid); }
     public boolean adBill(String openid,long contentId,String eventType){ return dao.adBill(openid,contentId,eventType); }
+    public boolean adBill(String openid,long contentId,String eventType,String promoCode){ return dao.adBill(openid,contentId,eventType,promoCode); }
     public boolean settle(String orderNo,String openid,Long memberId,BigDecimal base,BigDecimal rate){
         return dao.settle(orderNo,openid,memberId,base,rate);
     }
+    public boolean settle(String orderNo,String openid,Long memberId,BigDecimal base,BigDecimal rate,Long planId,String promoCode){
+        return dao.settle(orderNo,openid,memberId,base,rate,planId,promoCode);
+    }
     public List<Commission> commissions(){ return dao.commissions(); }
+    public List<Commission> commissions(Long memberId){ return dao.commissions(memberId); }
     public Map<String,Object> stats(){ return dao.stats(); }
 }

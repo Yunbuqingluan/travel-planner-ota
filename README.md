@@ -11,7 +11,7 @@
 | 站点 | 上下文 | 数据库 | 主要功能 |
 |---|---|---|---|
 | OTA订票网 | `/ota` | `ota_db` | 产品检索、预订（并发锁）、订单查询、跨站推荐 |
-| 营销平台（数据中台） | `/platform` | `platform_db` | 会员、注册登录、分销计划审核状态机、画像/推荐/计费/佣金看板 |
+| 营销平台（数据中台） | `/platform` | `platform_db` | 会员、注册登录、分销计划审核、投放活动与推广码、画像/推荐/计费/佣金/多维报表 |
 | 旅游攻略网 | `/guide` | `guide_db` | 攻略浏览、目的地筛选、详情、注册登录、行为上报 |
 | 旅游Vlog网 | `/vlog` | `vlog_db` | 视频浏览、目的地筛选、播放详情、注册登录、行为上报 |
 
@@ -20,7 +20,7 @@
 - 后端分层：`controller → service → service.impl → dao → model/dto`，工具类独立 `util`
 - 前端：纯 HTML/CSS/JS + Fetch 调用 `/api/*`，统一响应 `{code, message, data}`
 - 每站多页面：OTA（首页/详情/订单）、平台（前台门户 + 独立 admin 后台）、攻略与 Vlog（列表 + 详情）
-- 响应式适配手机/平板；后台数据仅管理员可见（`AdminGuard` 基于 session 角色鉴权）
+- 响应式适配手机/平板；三视角角色隔离（`RoleGuard` 基于 session 角色鉴权，前端按角色渲染导航与内容，后端按身份过滤数据，详见 `README-ROLES.md`）
 
 ## 并发与一致性难点
 
@@ -41,7 +41,15 @@ mysql -uroot -p < 02_platform_db.sql
 mysql -uroot -p < 03_guide_db.sql
 mysql -uroot -p < 04_vlog_db.sql
 mysql -uroot -p < 05_m3_extend.sql
+mysql -uroot -p < 06_m4_extend.sql
+mysql -uroot -p < 07_role_extend.sql
+mysql -uroot -p < 08_unified_auth.sql
+mysql -uroot -p < 09_order_cancel_fix.sql
+mysql -uroot -p < 10_engagement_extend.sql
+mysql -uroot -p < 11_content_extend.sql
 ```
+
+> 09：修复取消订单后记录消失（仅 SUCCESS 参与唯一约束）；10：收藏与浏览足迹表；11：攻略/Vlog 正文扩写。三个迁移均可重复执行。
 
 ### 2. 填写数据库连接（重要）
 每个站点的 `src/main/resources/db.properties` **未提交到仓库**（含本机数据库口令，已被 `.gitignore` 排除）。
@@ -60,9 +68,11 @@ mvn clean package -DskipTests   # 在每个站点目录执行
 ```
 将生成的 `target/*.war` 放入 Tomcat `webapps/`，JDK 17 启动即可。
 
-### 4. 体验后台
-营销平台前台用演示管理员账号 `admin / admin123` 登录，顶部出现「管理后台」入口，可查看数据看板、画像推荐、审核管理与佣金记录。
-（这是公开的课程演示账号，非真实凭证。）
+### 4. 体验三种视角
+- 游客：用 `tourist01 / tourist123`（tourist01~tourist20 任意账号）在任一站点"登录/注册"，一处登录四站通用；也可不登录浏览公开内容。
+- 资源方：用 `supplier1 / supplier123`（另有 supplier2、supplier3）登录，只能看到自己的计划、推广码、投放活动与效果报表。
+- 营销方：用 `admin / admin123` 登录，进入全站后台审核计划、管理投放、查看报表与佣金。
+（均为公开的课程演示账号，非真实凭证；统一账号详见 `README-AUTH.md`，三视角详见 `README-ROLES.md`。）
 
 ## 编码方案（防中文乱码，四重保险）
 1. 所有静态 HTML/JS/CSS 带 UTF-8 BOM
@@ -72,7 +82,9 @@ mvn clean package -DskipTests   # 在每个站点目录执行
 
 ## 接口速览
 - OTA: `GET /api/products?city=`, `POST /api/book`, `GET /api/orders?openid=`, `GET /api/recommend`, `POST /api/ad`
-- 平台: `/api/auth?action=register|login|logout|me|members|isAdmin`, `/api/audit`, `/api/profile`, `/api/ad`, `/api/commission`, `/api/track`
+- 平台: `/api/auth?action=register|login|verify|logout|me|role|members|isAdmin`, `/api/audit`, `/api/profile`, `/api/ad`, `/api/commission`, `/api/track`
+  （统一账号：register 默认 TOURIST，可选 SUPPLIER，ADMIN 拒绝；verify 凭 token 换统一身份，四站共用；`/api/audit|/api/campaign|/api/report|/api/commission` 按角色过滤，详见 `README-AUTH.md` / `README-ROLES.md`）
+- M4 投放: `GET /api/campaign?action=public&promo=`, `GET/POST /api/campaign`, `GET /api/report?group=summary|plan|site|day`
 - 攻略/Vlog: `GET /api/contents?dest=|id=`, `GET /api/recommend`, `/api/user?action=register|login|me|logout`, `/api/track`
 
 ## 安全说明
@@ -82,3 +94,7 @@ mvn clean package -DskipTests   # 在每个站点目录执行
 ## 文档
 - `README-M3.md`：跨站主链路架构与验证
 - `README-POLISH.md`：多页面、视觉美化与权限隔离
+- `README-M4.md`：分销计划、投放活动、推广码归因与多维报表
+- `README-ROLES.md`：游客 / 资源方 / 营销方三视角的可见范围、账号体系与后端隔离点
+- `README-AUTH.md`：统一账号中心、20 个测试用户、一处登录四站通用的实现与验证
+- `README-UX.md`：游客体验四批改进（去开发者视角、地址配置化、内容字段、下单闭环）与验证记录

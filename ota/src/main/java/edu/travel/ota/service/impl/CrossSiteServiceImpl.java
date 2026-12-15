@@ -16,13 +16,14 @@ public class CrossSiteServiceImpl implements CrossSiteService {
         HttpApiClient.post("/api/track", body);
     }
     @Override
-    public void settleCommission(String openid, Order order, Product product) {
+    public void settleCommission(String openid, Order order, Product product, String promoCode) {
         long memberId = product != null && product.getSupplierId() != null ? product.getSupplierId() : 0;
         String body = "{\"orderNo\":\"OTA-" + order.getId() + "\","
                     + "\"openid\":\"" + esc(openid) + "\","
                     + "\"memberId\":" + memberId + ","
                     + "\"baseAmount\":" + order.getAmount() + ","
-                    + "\"rate\":10}";
+                    + "\"rate\":10,"
+                    + "\"promoCode\":\"" + esc(promoCode) + "\"}";
         HttpApiClient.post("/api/commission", body);
     }
     private String esc(String s) {

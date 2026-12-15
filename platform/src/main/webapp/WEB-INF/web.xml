@@ -40,5 +40,15 @@
     <servlet-class>edu.travel.platform.controller.CommissionServlet</servlet-class>
   </servlet>
   <servlet-mapping><servlet-name>CommissionServlet</servlet-name><url-pattern>/api/commission</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>CampaignServlet</servlet-name>
+    <servlet-class>edu.travel.platform.controller.CampaignServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>CampaignServlet</servlet-name><url-pattern>/api/campaign</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>ReportServlet</servlet-name>
+    <servlet-class>edu.travel.platform.controller.ReportServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>ReportServlet</servlet-name><url-pattern>/api/report</url-pattern></servlet-mapping>
 
 </web-app>

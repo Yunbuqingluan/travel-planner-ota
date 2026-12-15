@@ -1,33 +1,68 @@
 ﻿<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>营销平台 - 智能旅游分销系统</title><link rel="stylesheet" href="css/style.css"></head>
+<title>营销平台 - 智能旅游分销系统</title><link rel="stylesheet" href="css/style.css"><script src="js/config.js"></script></head>
 <body>
 <header class="topbar">
-<div class="brand">◈ 营销平台 <small>会员 · 审核 · 推荐 · 佣金</small></div>
-<nav class="nav"><a href="index.html" class="active">首页</a><a href="#intro">平台介绍</a><a href="#submit">提交计划</a><a href="admin.html" id="admin-entry" hidden>管理后台</a></nav>
-<div class="top-right"><span id="who" class="who">未登录</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
+<div class="brand">◈ 营销平台 <small>分销 · 投放 · 归因</small></div>
+<nav class="nav">
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin">平台首页</a>
+<a href="partner.html" data-page="partner" data-roles="supplier,admin">资源方中心</a>
+<a href="campaigns.html" data-page="campaigns" data-roles="supplier,admin">投放活动</a>
+<a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
+<a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
+<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin">推广落地页</a>
+</nav>
+<div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
 </header>
-<section class="hero"><h1>营销平台 · 数据中台</h1><p>四站行为汇聚于此，驱动画像、推荐、幂等计费与佣金结算</p></section>
-<main class="container">
-<section id="intro" class="feature-grid">
-<div class="feature-card"><div class="fi">📊</div><h3>行为汇聚</h3><p>OTA/攻略/Vlog 三站行为实时上报，统一画像</p></div>
-<div class="feature-card"><div class="fi">🎯</div><h3>智能推荐</h3><p>按用户偏好目的地排序，跨站分发推荐内容</p></div>
-<div class="feature-card"><div class="fi">💰</div><h3>幂等计费</h3><p>曝光点击去重计费，佣金自动结算防重复</p></div>
+
+<main class="container" id="page-body">
+<!-- 游客视角：只有公开导览与推荐 -->
+<section data-roles="visitor">
+  <div class="view-banner"><div><h1>发现下一段旅程</h1><p>从这里进入 OTA 订票、旅游攻略与旅行 Vlog。游客无需登录即可浏览公开内容与推荐，不涉及任何投放数据、计划审核或佣金信息。</p></div><span class="chip">游客视角 · 公开内容</span></div>
+  <div class="quick-grid">
+    <a class="quick-card" href="/ota/"><div class="qi">🎫</div><h3>OTA 订票网</h3><p>查询线路、库存与下单，订单可在「我的订单」随时查看</p></a>
+    <a class="quick-card" href="/guide/"><div class="qi">🧭</div><h3>旅游攻略网</h3><p>按目的地发现攻略，查看真实旅行者经验</p></a>
+    <a class="quick-card" href="/vlog/"><div class="qi">🎬</div><h3>旅游 Vlog 网</h3><p>用短视频记录风景，按照片地点探索目的地</p></a>
+    <a class="quick-card" href="landing.html"><div class="qi">🏷️</div><h3>推广活动</h3><p>输入推广码查看活动详情，前往对应站点体验</p></a>
+  </div>
+  <section class="panel"><h2>为你推荐 <span class="badge">基于公开画像，不含后台数据</span></h2><div id="public-recommends" class="muted">加载中…</div></section>
+  <section class="panel"><h2>三种身份，看到不同的内容</h2>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="fi">👤</div><h3>游客</h3><p>四站导览、公开推荐、推广活动详情</p></div>
+      <div class="feature-card"><div class="fi">🤝</div><h3>资源方</h3><p>提交自己的计划、拿推广码、看自己的投放效果</p></div>
+      <div class="feature-card"><div class="fi">📊</div><h3>营销方</h3><p>全站审核、投放启停、多维报表与佣金结算</p></div>
+    </div>
+    <p class="muted" style="margin-top:14px">若你是资源方或营销方，点击右上角「登录/注册」进入对应视角。</p>
+  </section>
 </section>
-<section id="auth-panel" class="panel" hidden><h2>登录 / 注册</h2>
-<form id="auth-form" class="form-row">
-<input name="username" placeholder="用户名" required><input name="password" type="password" placeholder="密码（至少4位）" required>
-<select name="role"><option value="WEBMASTER">站长</option><option value="SUPPLIER">资源方</option><option value="ADMIN">管理员</option></select>
-<select name="action"><option value="login">登录</option><option value="register">注册</option></select>
-<button class="btn primary small" type="submit">提交</button></form>
-<p class="muted" style="margin-top:10px">演示管理员账号：admin / admin123（登录后可进入管理后台）</p></section>
-<section id="submit" class="panel"><h2>提交分销计划</h2>
-<form id="plan-form" class="form-row"><input id="plan-title" placeholder="计划标题，如：三亚潜水项目推广" required style="flex:1">
-<button class="btn primary small" type="submit">提交审核</button></form>
-<p class="muted" style="margin-top:10px">提交的计划由管理员在后台审核（PENDING → APPROVED/REJECTED）</p></section>
-<section class="panel"><h2>平台说明</h2>
-<p class="muted">本平台是「智能旅游分销系统」的数据中枢。前台仅开放计划提交等公开能力；用户画像、推荐明细、广告计费与佣金结算等后台数据，仅管理员可见。</p>
-<p class="muted" style="margin-top:8px">如需查看完整数据链路，请使用管理员账号登录并进入管理后台。</p></section>
+
+<!-- 资源方视角：只看自己的计划与效果 -->
+<section data-roles="supplier" hidden>
+  <div class="view-banner"><div><h1>我的推广工作台</h1><p>这里只展示当前资源方账号名下的数据。提交计划后由营销方审核，通过后系统自动生成推广码与投放活动。</p></div><span class="chip">资源方视角 · 仅本人数据</span></div>
+  <div class="scope-note">🔒 数据范围已收缩：计划、投放活动、效果报表与佣金明细均按当前资源方身份过滤。</div>
+  <div class="stat-grid" id="supplier-stats"><div class="loading">加载中…</div></div>
+  <div class="quick-grid">
+    <a class="quick-card" href="partner.html"><div class="qi">📝</div><h3>提交分销计划</h3><p>填写目的地、预算与素材，等待营销方审核</p></a>
+    <a class="quick-card" href="partner.html"><div class="qi">🏷️</div><h3>我的推广码</h3><p>查询已通过计划的推广码与投放位置</p></a>
+    <a class="quick-card" href="campaigns.html"><div class="qi">🎯</div><h3>我的投放活动</h3><p>查看并启停自己计划下的投放活动</p></a>
+    <a class="quick-card" href="report.html"><div class="qi">📈</div><h3>我的投放效果</h3><p>曝光、点击、广告收入与归因佣金</p></a>
+  </div>
+  <section class="panel"><h2>我最近的分销计划</h2><div id="supplier-plans" class="muted">加载中…</div></section>
+</section>
+
+<!-- 营销方视角：全站数据 -->
+<section data-roles="admin" hidden>
+  <div class="view-banner"><div><h1>营销运营驾驶舱</h1><p>全站分销计划、投放活动、归因报表与佣金结算的统一视图。审核通过后自动为资源方生成推广码并铺开投放。</p></div><span class="chip">营销方视角 · 全站数据</span></div>
+  <div class="stat-grid" id="admin-stats"><div class="loading">加载中…</div></div>
+  <div class="quick-grid">
+    <a class="quick-card" href="admin.html"><div class="qi">🛡️</div><h3>审核分销计划</h3><p>处理待审核计划，通过后自动生成投放活动</p></a>
+    <a class="quick-card" href="campaigns.html"><div class="qi">🎯</div><h3>全站投放活动</h3><p>统一管理所有资源方的投放位与启停状态</p></a>
+    <a class="quick-card" href="report.html"><div class="qi">📊</div><h3>全站效果报表</h3><p>按计划、站点、日期查看归因数据与收入</p></a>
+    <a class="quick-card" href="admin.html"><div class="qi">💰</div><h3>佣金与会员</h3><p>查看跨站结算明细与分销会员列表</p></a>
+  </div>
+  <section class="panel"><h2>待审核计划 <span class="badge"><a href="admin.html">前往审核 →</a></span></h2><div id="admin-pending" class="muted">加载中…</div></section>
+</section>
 </main>
-<footer class="footer">© 2026 智能旅游分销系统 · 营销平台 · 前后端分离分层架构</footer>
-<div id="toast" class="toast"></div><script src="js/app.js"></script></body></html>
+<footer class="footer">© 2026 智能旅游分销系统 · 营销平台 · 三视角角色隔离</footer>
+<div id="toast" class="toast"></div>
+<script src="js/portal.js"></script><script src="js/home.js"></script></body></html>

@@ -1,0 +1,107 @@
+﻿(function(){
+'use strict';
+/* 统一账号中心客户端：调用营销平台 /platform/api/auth，token+openid 存 localStorage。
+   四站同源部署时 localStorage 按 origin 共享，一处登录四站通用。 */
+var PLATFORM_BASE=(window.TRAVEL_PLATFORM_BASE||window.SITE_BASE||location.origin);
+var AUTH_API=String(PLATFORM_BASE).replace(/\/+$/,'')+'/platform/api/auth';
+var KEY='travel_auth';
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+function save(u){if(u)localStorage.setItem(KEY,JSON.stringify(u));else localStorage.removeItem(KEY);}
+function req(path,obj,method){
+  var opt={method:method||'GET'};
+  if(obj){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(obj);}
+  return fetch(AUTH_API+path,opt).then(function(r){return r.json();});
+}
+function toast(t,ok){
+  var e=document.getElementById('toast');
+  if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e);}
+  e.textContent=t||'';e.className='toast show '+(ok?'ok':'err');
+  setTimeout(function(){e.className='toast';},2600);
+}
+/* 详情页/订单页/确认页没有登录面板时自动补一个，保证任意页面都能登录 */
+function ensurePanel(){
+  var p=document.getElementById('auth-panel');
+  if(p)return p;
+  p=document.createElement('section');
+  p.id='auth-panel';p.className='auth-panel';p.hidden=true;
+  p.innerHTML='<form id="auth-form">'+
+    '<input name="username" placeholder="用户名" required>'+
+    '<input name="password" type="password" placeholder="密码" required>'+
+    '<select name="action"><option value="login">登录</option><option value="register">注册游客</option></select>'+
+    '<button class="btn primary small" type="submit">提交</button></form>'+
+    '<p class="muted" style="font-size:12px;margin-top:8px">统一账号 · 一处注册四站通用 · 测试账号 tourist01 ~ tourist20 / tourist123</p>';
+  var host=document.querySelector('main')||document.body;
+  host.insertBefore(p,host.firstChild);
+  return p;
+}
+var Auth={
+  current:read,
+  openid:function(){var u=read();return u&&u.openid?u.openid:'';},
+  isLogin:function(){var u=read();return !!(u&&u.token);},
+  verify:function(){
+    var u=read();if(!u||!u.token)return Promise.resolve(null);
+    return req('?action=verify',{token:u.token},'POST').then(function(j){
+      if(j.code==='SUCCESS'){var n=j.data;n.token=u.token;save(n);return n;}
+      save(null);return null;
+    }).catch(function(){return null;});
+  },
+  login:function(username,password){
+    return req('?action=login',{username:username,password:password},'POST').then(function(j){
+      if(j.code==='SUCCESS')save(j.data);return j;
+    });
+  },
+  register:function(username,password,role){
+    return req('?action=register',{username:username,password:password,role:role||'TOURIST'},'POST');
+  },
+  logout:function(){
+    var u=read();if(u&&u.token)req('?action=logout',{token:u.token},'POST');
+    save(null);
+  },
+  renderHeader:function(opt){
+    opt=opt||{};
+    var panel=ensurePanel();
+    var who=document.getElementById('who');
+    var btnLogin=document.getElementById('btn-login-toggle');
+    var btnLogout=document.getElementById('btn-logout');
+    var form=document.getElementById('auth-form');
+    function paint(u){
+      if(who)who.textContent=(u&&u.username)?u.username:'未登录';
+      if(btnLogout)btnLogout.hidden=!(u&&u.username);
+      if(btnLogin)btnLogin.hidden=!!(u&&u.username);
+    }
+    paint(read());
+    Auth.verify().then(function(u){paint(u);if(opt.onChange)opt.onChange(u);});
+    if(btnLogin)btnLogin.onclick=function(){panel.hidden=!panel.hidden;};
+    if(btnLogout)btnLogout.onclick=function(){Auth.logout();paint(null);if(opt.onChange)opt.onChange(null);location.reload();};
+    if(form)form.onsubmit=function(e){
+      e.preventDefault();
+      var f=e.target;
+      var username=((f.elements['username']||{}).value||'').trim();
+      var password=(f.elements['password']||{}).value||'';
+      var action=(f.elements['action']||{}).value||'login';
+      var op=action==='register'?Auth.register(username,password,'TOURIST'):Auth.login(username,password);
+      op.then(function(j){
+        toast(j.message,j.code==='SUCCESS');
+        if(opt.toast)opt.toast(j.message,j.code==='SUCCESS');
+        if(j.code==='SUCCESS'&&action==='register'){f.elements['action'].value='login';return;}
+        if(j.code==='SUCCESS'&&action==='login'){
+          if(panel)panel.hidden=true;
+          paint(read());if(opt.onChange)opt.onChange(read());
+          location.reload();
+        }
+      }).catch(function(){toast('网络错误，请稍后重试',false);});
+    };
+  },
+  /* 业务请求统一走这里：自动附带平台签发的 Bearer token */
+  apiFetch:function(url,opt){
+    opt=opt||{};
+    var headers=new Headers(opt.headers||{});
+    var u=read();
+    if(u&&u.token)headers.set('Authorization','Bearer '+u.token);
+    var o={};for(var k in opt)if(Object.prototype.hasOwnProperty.call(opt,k))o[k]=opt[k];
+    o.headers=headers;
+    return fetch(url,o);
+  }
+};
+window.TravelAuth=Auth;
+})();

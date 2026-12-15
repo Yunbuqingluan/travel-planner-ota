@@ -1,4 +1,5 @@
-﻿:root{--primary:#AD1457;--primary-dark:#880E4F;--primary-light:#FCE4EC;--accent:#AD1457;--ink:#1A202C;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--ok:#2E7D32;--err:#C62828;}
+﻿.detail-meta{color:var(--muted);font-size:13px;margin:6px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+:root{--primary:#AD1457;--primary-dark:#880E4F;--primary-light:#FCE4EC;--accent:#AD1457;--ink:#1A202C;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--ok:#2E7D32;--err:#C62828;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
 a{color:inherit;text-decoration:none;}
@@ -44,8 +45,8 @@ a{color:inherit;text-decoration:none;}
 .detail-info h2{font-size:26px;margin:8px 0 14px;}
 .detail-body{line-height:1.9;color:#334155;margin:16px 0;}
 .detail-body h3{color:var(--primary-dark);margin:16px 0 8px;}
-.video-box{background:#000;border-radius:12px;overflow:hidden;margin:16px 0;}
-.video-box video{width:100%;max-height:440px;display:block;}
+.video-box{background:#000;border-radius:12px;overflow:hidden;margin:16px 0;position:relative;width:100%;padding-top:56.25%;}
+.video-box video,.video-box .bili-player{position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;}
 .back-link{color:var(--primary);font-size:13px;font-weight:600;}
 .toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);padding:13px 26px;border-radius:9px;color:#fff;opacity:0;pointer-events:none;transition:.25s;z-index:99;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -62,3 +63,9 @@ a{color:inherit;text-decoration:none;}
   .detail-cover{height:180px;font-size:54px;}
   .auth-panel form input,.auth-panel form select{flex:1;min-width:120px;}
 }
+
+/* 实拍封面：图片覆盖在 emoji 兜底之上，加载失败自动露出兜底 */
+.cover-fallback{position:relative;z-index:0;}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;}
+.card-cover .ctag,.detail-cover .ctag{z-index:2;}
+.detail-cover{position:relative;overflow:hidden;}
