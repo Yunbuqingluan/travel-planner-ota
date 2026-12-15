@@ -47,9 +47,10 @@ mysql -uroot -p < 08_unified_auth.sql
 mysql -uroot -p < 09_order_cancel_fix.sql
 mysql -uroot -p < 10_engagement_extend.sql
 mysql -uroot -p < 11_content_extend.sql
+mysql -uroot -p < 12_account_scope.sql
 ```
 
-> 09：修复取消订单后记录消失（仅 SUCCESS 参与唯一约束）；10：收藏与浏览足迹表；11：攻略/Vlog 正文扩写。三个迁移均可重复执行。
+> 09：修复取消订单后记录消失（仅 SUCCESS 参与唯一约束）；10：收藏与浏览足迹表；11：攻略/Vlog 正文扩写；12：划分账号适用范围，新增各站点管理员/资源方登录账号，并标注 `member` 表机器账号。四个迁移均可重复执行。
 
 ### 2. 填写数据库连接（重要）
 每个站点的 `src/main/resources/db.properties` **未提交到仓库**（含本机数据库口令，已被 `.gitignore` 排除）。

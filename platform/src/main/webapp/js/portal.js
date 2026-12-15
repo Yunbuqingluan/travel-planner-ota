@@ -1,7 +1,7 @@
 ﻿(function(){
 'use strict';
 var BASE='/platform/api';
-var LABEL={VISITOR:'游客',SUPPLIER:'资源方',ADMIN:'营销方',TOURIST:'游客'};
+var LABEL={VISITOR:'游客',SUPPLIER:'分销资源方',ADMIN:'营销平台管理员',TOURIST:'游客',SITE_ADMIN:'站点管理员',SITE_SUPPLIER:'站点资源方'};
 var AUTH_KEY='travel_auth';
 var me=null;
 function $(id){return document.getElementById(id);}
@@ -20,8 +20,10 @@ function api(p,o){
   return fetch(BASE+p,opt).then(function(r){return r.json();});
 }
 function post(p,obj){return api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});}
-function role(){var r=me?String(me.role||'VISITOR').toUpperCase():'VISITOR';return r==='TOURIST'?'VISITOR':r;}
-function label(){return LABEL[role()]||'游客';}
+function rawRole(){var r=me?String(me.role||'VISITOR').toUpperCase():'VISITOR';return r==='TOURIST'?'VISITOR':r;}
+/* 站点管理员/站点资源方只在各自站点有效，在营销平台一律按游客授权 */
+function role(){var r=rawRole();return (r==='SITE_ADMIN'||r==='SITE_SUPPLIER')?'VISITOR':r;}
+function label(){return LABEL[rawRole()]||'游客';}
 
 function decorate(page){
   document.querySelectorAll('[data-roles]').forEach(function(el){
@@ -34,7 +36,7 @@ function decorate(page){
   });
   var who=$('who');
   if(who){
-    var name=me?(me.displayName||me.username||label()):'游客';
+    var name=me?(me.username+(me.displayName&&me.displayName!==me.username?'（'+me.displayName+'）':'')):'游客';
     who.innerHTML='<span class="role-chip">'+esc(label())+'</span> '+esc(name);
   }
   var bl=$('btn-login-toggle'); if(bl) bl.hidden=role()!=='VISITOR';
@@ -51,7 +53,7 @@ function buildLogin(){
     '<select id="lg-action"><option value="login">登录已有账号</option><option value="register">注册资源方账号</option></select>'+
     '<button class="btn primary" id="lg-submit">提交</button>'+
     '<div class="hint">游客无需登录即可浏览推荐与推广活动；资源方登录后只能看到自己的计划与效果；营销方登录后进入全站后台。</div>'+
-    '<div class="demo-account"><b>演示账号</b><br>营销方：admin / admin123<br>资源方：supplier1 / supplier123（另有 supplier2、supplier3）<br>公开注册仅允许资源方，无法注册营销方。</div>'+
+    '<div class="demo-account"><b>演示账号</b><br>营销方：admin / admin123（全站审核、投放、佣金）<br>分销资源方：supplier1 / supplier123（另有 supplier2、supplier3，只看自己名下数据）<br>站点管理员：ota_admin / guide_admin / vlog_admin / site123456（仅对应站点，不能进营销后台）<br>站点资源方：ota_supplier / guide_supplier / vlog_supplier / site123456<br>公开注册仅允许分销资源方，无法注册营销方与站点账号。</div>'+
     '<button class="btn small" id="lg-close" style="background:#F1F5F9;color:#334155;margin-top:14px">关闭</button></div>';
   document.body.appendChild(mask);
   $('lg-close').onclick=function(){mask.hidden=true;};

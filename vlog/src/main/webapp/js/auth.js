@@ -70,7 +70,11 @@ var Auth={
     var btnLogout=document.getElementById('btn-logout');
     var form=document.getElementById('auth-form');
     function paint(u){
-      if(who)who.textContent=(u&&u.username)?u.username:'未登录';
+      if(who){
+        var r=(u&&u.role)||'';
+        var tag=r==='SITE_ADMIN'?' · 站点管理员':r==='SITE_SUPPLIER'?' · 站点资源方':r==='ADMIN'?' · 营销方':r==='SUPPLIER'?' · 分销资源方':'';
+        who.textContent=(u&&u.username)?u.username+tag:'未登录';
+      }
       if(btnLogout)btnLogout.hidden=!(u&&u.username);
       if(btnLogin)btnLogin.hidden=!!(u&&u.username);
     }

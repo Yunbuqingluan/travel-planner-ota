@@ -77,7 +77,7 @@ $('q-city').onkeydown=function(e){if(e.key==='Enter')load(true);};
 $('btn-all').onclick=function(){$('q-city').value='';$('q-type').value='';$('q-min').value='';$('q-max').value='';$('q-sort').value='';load(true);};
 if($('btn-prev'))$('btn-prev').onclick=function(){if(page>1){page--;load(false);}};
 if($('btn-next'))$('btn-next').onclick=function(){if(lastCount>=pageSize){page++;load(false);}};
-$('btn-orders').onclick=showOrders;
+
 $('btn-close-orders').onclick=function(){$('orders').hidden=true;};
 load(true);loadRec();
 if(TA)TA.renderHeader();
