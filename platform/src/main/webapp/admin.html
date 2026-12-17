@@ -5,12 +5,15 @@
 <header class="topbar">
 <div class="brand">◈ 营销后台 <small>全站审核 · 数据中台</small></div>
 <nav class="nav">
-<a href="index.html" data-page="index" data-roles="visitor,supplier,admin">平台首页</a>
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin,webmaster">平台首页</a>
 <a href="partner.html" data-page="partner" data-roles="supplier,admin">资源方中心</a>
 <a href="campaigns.html" data-page="campaigns" data-roles="supplier,admin">投放活动</a>
 <a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
 <a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
-<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin">推广落地页</a>
+<a href="media.html" data-page="media" data-roles="webmaster,admin">媒体结算</a>
+<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin,webmaster">推广落地页</a>
+<a href="support.html" data-page="support" data-roles="visitor,supplier,admin,webmaster">客服中心</a>
+<a href="policy.html" data-page="policy" data-roles="visitor,supplier,admin,webmaster">政策说明</a>
 </nav>
 <div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
 </header>
@@ -24,7 +27,9 @@
   <div id="stats" class="stat-grid"><div class="loading">加载中…</div></div>
 
   <div class="section-title">分销计划审核 <span class="badge">PENDING → APPROVED 自动生成投放活动</span></div>
-  <section class="panel"><div class="m4-wrap"><div id="plan-list" class="muted">加载中…</div></div>
+  <section class="panel">
+    <div class="form-row" style="margin-bottom:10px"><button id="btn-plan-batch-approve" class="btn primary small">批量通过所选</button><button id="btn-plan-batch-reject" class="btn danger small">批量拒绝所选</button><span class="muted">勾选多条待审计划后批量处理；批量拒绝需填写统一原因</span></div>
+    <div class="m4-wrap"><div id="plan-list" class="muted">加载中…</div></div>
     <p class="muted" style="margin-top:12px">审核通过后系统自动为资源方生成推广码与两条投放活动；资源方提交入口在<a href="partner.html"> 资源方中心 </a>（以资源方身份登录）。</p></section>
 
   <div class="section-title">投放活动 <span class="badge"><a href="campaigns.html">完整管理 →</a></span></div>
@@ -46,14 +51,31 @@
     </div>
   </section>
 
-  <div class="section-title">会员管理 <span class="badge">新增 / 改名 / 停用</span></div>
+  <div class="section-title">会员管理 <span class="badge">新增 / 改名 / 绑定会员ID·角色·站点范围 / 停用</span></div>
   <section class="panel">
     <div class="form-row"><input id="ac-user" placeholder="用户名" style="width:150px"><input id="ac-pass" placeholder="密码(≥4位)" style="width:150px"><select id="ac-role" class="ck-select"><option value="TOURIST">游客</option><option value="SUPPLIER">资源方</option></select><input id="ac-name" placeholder="显示名" style="width:150px"><button id="btn-account-create" class="btn primary small">新增会员</button></div>
     <div id="member-list"></div>
   </section>
 
+  <div class="section-title">OTA 产品管理 <span class="badge">新增 / 改价 / 改库存 / 上下架</span></div>
+  <section class="panel">
+    <div class="form-row"><input id="pd-title" placeholder="产品标题" style="width:220px"><input id="pd-type" placeholder="类型(FLIGHT/HOTEL/TICKET...)" style="width:180px"><input id="pd-city" placeholder="城市/目的地" style="width:120px"><input id="pd-price" type="number" placeholder="价格" style="width:100px"><input id="pd-stock" type="number" placeholder="库存" value="10" style="width:90px"><button id="btn-pd-create" class="btn primary small">新增产品</button></div>
+    <div id="product-list" style="margin-top:12px">加载中…</div>
+  </section>
+
   <div class="section-title">佣金结算记录 <span class="badge"><a href="#" id="btn-refresh-comm">刷新</a></span></div>
-  <section class="panel"><div id="commission-list"></div></section>
+  <section class="panel">
+    <div class="form-row" style="margin-bottom:12px">
+      <input id="cf-plan" placeholder="计划ID" style="width:100px">
+      <input id="cf-product" placeholder="产品ID" style="width:100px">
+      <select id="cf-status" class="ck-select"><option value="">全部状态</option><option value="PENDING">待结</option><option value="SETTLED">已结</option></select>
+      <select id="cf-days" class="ck-select"><option value="0">全部时间</option><option value="7">近7天</option><option value="30">近30天</option><option value="90">近90天</option></select>
+      <button id="btn-comm-query" class="btn primary small">筛选</button>
+      <button id="btn-comm-settle" class="btn light small">标记所选为已结</button>
+    </div>
+    <div id="commission-list"></div>
+    <div class="form-row" style="margin-top:12px;align-items:center"><button id="cf-prev" class="btn light small">上一页</button><span id="cf-page" class="muted">第 1 页</span><button id="cf-next" class="btn light small">下一页</button></div>
+  </section>
 </div>
 </main>
 <footer class="footer">© 2026 智能旅游分销系统 · 营销平台管理后台</footer>

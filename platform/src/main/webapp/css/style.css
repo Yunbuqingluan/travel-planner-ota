@@ -100,6 +100,54 @@ a{color:inherit;text-decoration:none;}
 .demo-account{background:var(--bg);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--muted);margin-top:8px;}
 .demo-account b{color:var(--primary-dark);}
 .section-title .badge a{color:var(--primary);}
+/* ===== 分销计划表单：填写引导与分组（v-plan20261217） ===== */
+.guide-box{background:linear-gradient(135deg,#FFF8E1,#FFFDF5);border:1px solid #FFE0B2;border-left:4px solid var(--accent);border-radius:12px;padding:18px 22px;margin:18px 0;}
+.guide-box h3{font-size:16px;color:#8A4B00;margin-bottom:10px;}
+.guide-box ol{margin:0 0 8px 20px;font-size:14px;color:#5D4037;}
+.guide-box li{margin:6px 0;line-height:1.7;}
+.guide-box .guide-foot{font-size:12px;color:#8A6D3B;margin-top:10px;}
+.req{color:var(--err);font-weight:700;}
+.form-section{border:1px solid var(--line);border-radius:12px;padding:18px 20px 8px;margin-bottom:16px;}
+.form-section legend{font-size:16px;font-weight:700;color:var(--primary-dark);padding:0 8px;}
+.form-section legend small{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px;}
+.step-no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--primary);color:#fff;border-radius:50%;font-size:13px;margin-right:6px;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 20px;margin-top:12px;}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.field.field-wide{grid-column:1/-1;}
+.field-label{font-size:13px;font-weight:600;color:var(--ink);}
+.field input,.field select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;outline:none;font-size:14px;width:100%;background:#fff;}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+.field-help{font-size:12px;color:var(--muted);line-height:1.6;margin:0;}
+.ck-group{display:flex;flex-wrap:wrap;gap:14px;padding:6px 0;}
+.ck-label{display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer;}
+.ck-label input{width:auto;}
+.form-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 4px;}
+.secondary-title{font-size:17px;color:var(--primary-dark);}
+/* ---- 推广素材：卡片点选（替代下拉框）---- */
+.material-field{margin:6px 0 4px;}
+.mat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.material-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px;max-height:340px;overflow:auto;padding:2px;}
+.material-card{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s,box-shadow .15s;position:relative;}
+.material-card:hover{border-color:var(--primary);box-shadow:0 4px 14px rgba(0,0,0,.06);}
+.material-card.selected{border-color:#2E7D32;background:#F1F8E9;box-shadow:0 0 0 3px rgba(46,125,50,.15);}
+.material-card.selected:after{content:"✓ 已选";position:absolute;top:8px;right:10px;color:#2E7D32;font-size:12px;font-weight:700;}
+.mc-top{display:flex;align-items:center;gap:8px;padding-right:52px;}
+.mc-badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#E3F2FD;color:#1565C0;}
+.mc-badge.own{background:#FFF3E0;color:#E65100;}
+.mc-site{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:2px 7px;}
+.mc-name{font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;}
+.mc-meta{font-size:12px;color:var(--muted);line-height:1.5;word-break:break-all;}
+/* ---- 分段按钮（替代下拉框）---- */
+.seg-group{display:inline-flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;}
+.seg{appearance:none;border:0;border-right:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;font-size:14px;cursor:pointer;transition:background .15s,color .15s;}
+.seg:last-child{border-right:0;}
+.seg:hover{background:var(--primary-light);}
+.seg.active{background:var(--primary);color:#fff;font-weight:600;}
+/* ---- 新建素材内联表单 ---- */
+.material-create{border:1px dashed var(--primary);border-radius:12px;background:#F8FBFF;padding:16px 18px;margin:12px 0;}
+.mc-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.mc-title-row h4{font-size:15px;color:var(--primary-dark);margin:0;}
+.mc-title-row small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px;}
 @media(max-width:768px){
   .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px;}
   .nav{order:3;width:100%;justify-content:center;flex-wrap:wrap;}

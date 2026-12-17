@@ -13,5 +13,9 @@ public interface DataService {
                    Long planId, String promoCode);
     List<Commission> commissions();
     List<Commission> commissions(Long memberId);
+    List<Commission> commissions(Long memberId, Long planId, Long productId, String settleStatus,
+                                 int dateFrom, int page, int size);
+    long commissionCount(Long memberId, Long planId, Long productId, String settleStatus, int dateFrom);
+    int markSettled(String ids, String voucherPrefix);
     Map<String,Object> stats();
 }

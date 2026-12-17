@@ -10,7 +10,10 @@ public class ProfileServlet extends HttpServlet {
         String action = req.getParameter("action");
         Object data;
         if ("recommend".equals(action)) data = service.recommend(openid);
-        else {
+        else if ("behaviors".equals(action)) {
+            if(!AdminGuard.isAdmin(req)){ AdminGuard.deny(resp); return; }
+            data = new edu.travel.platform.dao.DataDao().behaviors(openid);
+        } else {
             if(!AdminGuard.isAdmin(req)){ AdminGuard.deny(resp); return; }
             data = service.profile(openid);
         }

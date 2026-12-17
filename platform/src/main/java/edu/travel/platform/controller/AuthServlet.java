@@ -76,6 +76,15 @@ public class AuthServlet extends HttpServlet {
             boolean ok=new edu.travel.platform.dao.AccountDao().updateAccount(username,dn,status);
             write(resp,ok?R.ok("会员已更新",null):R.fail("NOT_FOUND","账号不存在")); return;
         }
+        if("profileUpdate".equals(action)){
+            if(!RoleGuard.isAdmin(req)){ RoleGuard.deny(resp,"仅营销方可维护会员档案"); return; }
+            String role=m.get("role")==null?"":String.valueOf(m.get("role"));
+            String scope=m.get("siteScope")==null?"":String.valueOf(m.get("siteScope"));
+            Long mid=null;
+            try { String v=m.get("memberId")==null?"":String.valueOf(m.get("memberId")); if(!v.isEmpty()) mid=Long.parseLong(v); } catch(Exception ignored){}
+            boolean ok=new edu.travel.platform.dao.AccountDao().updateProfile(username,role,scope,mid);
+            write(resp,ok?R.ok("会员档案已更新",null):R.fail("ERROR","更新失败（角色/站点范围非法或账号不存在）")); return;
+        }
         if("login".equals(action)){
             Bop b=service.login(username,password);
             if("SUCCESS".equals(b.getCode())) {

@@ -23,5 +23,13 @@ public class DataServiceImpl implements DataService {
     }
     public List<Commission> commissions(){ return dao.commissions(); }
     public List<Commission> commissions(Long memberId){ return dao.commissions(memberId); }
+    public List<Commission> commissions(Long memberId, Long planId, Long productId, String settleStatus,
+                                        int dateFrom, int page, int size){
+        return dao.commissions(memberId,planId,productId,settleStatus,dateFrom,page,size);
+    }
+    public long commissionCount(Long memberId, Long planId, Long productId, String settleStatus, int dateFrom){
+        return dao.commissionCount(memberId,planId,productId,settleStatus,dateFrom);
+    }
+    public int markSettled(String ids, String voucherPrefix){ return dao.markSettled(ids,voucherPrefix); }
     public Map<String,Object> stats(){ return dao.stats(); }
 }

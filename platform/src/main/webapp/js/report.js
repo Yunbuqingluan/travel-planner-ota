@@ -3,17 +3,22 @@
 var $=function(id){return document.getElementById(id);};
 var esc=Portal.esc, api=Portal.api;
 function bar(n,max){var w=max>0?Math.max(3,Math.round(Number(n)/max*100)):0;return '<div class="bar-track"><div class="bar-fill" style="width:'+w+'%"></div></div>';}
+function rate(a,b){return b>0?(Number(a)/Number(b)*100).toFixed(1)+'%':'-';}
+function roi(gmv,cost){return cost>0?(Number(gmv)/Number(cost)).toFixed(2):'-';}
+function num(v){return Number(v||0);}
 function load(admin){
   api('/report').then(function(j){
     if(j.code!=='SUCCESS'){Portal.toast(j.message,false);return;}
     var d=j.data,s=d.summary;
-    var cards=admin?[['全站计划',s.plans],['已通过',s.approved],['投放活动',s.campaigns],['投放事件',s.events],['归因事件',s.attributed],['广告收入 ¥',s.adRevenue],['归因佣金 ¥',s.attributedCommission]]
-      :[['我的计划',s.plans],['已通过',s.approved],['我的活动',s.campaigns],['归因事件',s.attributed],['我的收入 ¥',s.adRevenue],['我的归因佣金 ¥',s.attributedCommission]];
+    var cost=num(s.adRevenue)+num(s.attributedCommission);
+    var net=(s.netProfit===undefined)?(num(s.adRevenue)-num(s.mediaSettlement)-num(s.attributedCommission)):num(s.netProfit);
+    var cards=admin?[['全站计划',s.plans],['已通过',s.approved],['投放活动',s.campaigns],['投放事件',s.events],['点击率',(s.clickRate!==undefined?s.clickRate+'%':rate(s.attributed,s.events))],['归因GMV ¥',s.gmv],['媒体分成 ¥',s.mediaSettlement],['净收益 ¥',net.toFixed(2)]]
+      :[['我的计划',s.plans],['已通过',s.approved],['我的活动',s.campaigns],['归因事件',s.attributed],['点击率',(s.clickRate!==undefined?s.clickRate+'%':rate(s.attributed,s.events))],['归因GMV ¥',s.gmv],['转化率',(s.conversionRate!==undefined?s.conversionRate+'%':'-')],['净收益 ¥',net.toFixed(2)]];
     $('summary').innerHTML=cards.map(function(x){return '<div class="stat-card"><div class="num">'+esc(x[1])+'</div><div class="label">'+esc(x[0])+'</div></div>';}).join('');
     var plans=d.plans||[],maxPlan=1;
     plans.forEach(function(p){maxPlan=Math.max(maxPlan,Number(p.events));});
-    $('by-plan').innerHTML=plans.length?('<table class="m4-table"><tr><th>计划</th>'+(admin?'<th>资源方</th>':'')+'<th>推广码</th><th>曝光/点击</th><th>趋势</th><th>广告收入</th><th>订单数</th><th>归因佣金</th></tr>'+
-      plans.map(function(p){return '<tr><td>'+esc(p.title)+'<br><span class="status-pill status-'+esc(p.status)+'">'+esc(p.status)+'</span></td>'+(admin?'<td>'+esc(p.supplier||'-')+'</td>':'')+'<td><span class="promo-code">'+esc(p.promoCode||'-')+'</span></td><td>'+p.events+' / '+p.clicks+'</td><td>'+bar(p.events,maxPlan)+'</td><td class="money">¥'+esc(p.revenue)+'</td><td>'+p.orders+'</td><td class="money">¥'+esc(p.commission)+'</td></tr>';}).join('')+'</table>'):'<p class="muted">暂无计划数据</p>';
+    $('by-plan').innerHTML=plans.length?('<table class="m4-table"><tr><th>计划</th>'+(admin?'<th>资源方</th>':'')+'<th>推广码</th><th>曝光/点击</th><th>点击率</th><th>转化率</th><th>趋势</th><th>广告收入</th><th>订单/GMV</th><th>归因佣金</th><th>投产比</th></tr>'+
+      plans.map(function(p){var cost=num(p.revenue)+num(p.commission);return '<tr><td>'+esc(p.title)+'<br><span class="status-pill status-'+esc(p.status)+'">'+esc(p.status)+'</span></td>'+(admin?'<td>'+esc(p.supplier||'-')+'</td>':'')+'<td><span class="promo-code">'+esc(p.promoCode||'-')+'</span></td><td>'+p.events+' / '+p.clicks+'</td><td>'+rate(p.clicks,p.events)+'</td><td>'+rate(p.orders,p.clicks)+'</td><td>'+bar(p.events,maxPlan)+'</td><td class="money">¥'+esc(p.revenue)+'</td><td>'+p.orders+' / ¥'+esc(p.gmv||0)+'</td><td class="money">¥'+esc(p.commission)+'</td><td>'+roi(p.gmv,cost)+'</td></tr>';}).join('')+'</table>'):'<p class="muted">暂无计划数据</p>';
     var sites=d.sites||[],maxSite=1;
     sites.forEach(function(x){maxSite=Math.max(maxSite,Number(x.events));});
     $('by-site').innerHTML=sites.length?('<table class="m4-table"><tr><th>站点</th><th>事件数</th><th>点击</th><th>占比</th><th>收入</th></tr>'+

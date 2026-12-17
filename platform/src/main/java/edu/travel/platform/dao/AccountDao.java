@@ -140,7 +140,7 @@ public class AccountDao {
     /** 会员列表（可登录账号），含启用状态与画像摘要 */
     public List<Map<String,Object>> listAccounts() {
         List<Map<String,Object>> out=new ArrayList<>();
-        String sql="SELECT a.username,a.role,a.display_name,a.site_scope,a.status,a.openid," +
+        String sql="SELECT a.username,a.role,a.display_name,a.site_scope,a.status,a.openid,a.member_id," +
                 "p.top_destination,p.behavior_count FROM account a " +
                 "LEFT JOIN user_profile p ON p.openid=a.openid ORDER BY a.id";
         try (Connection c=DBUtil.getConnection(); PreparedStatement ps=c.prepareStatement(sql)) {
@@ -149,6 +149,7 @@ public class AccountDao {
                 m.put("username",rs.getString("username")); m.put("role",rs.getString("role"));
                 m.put("displayName",rs.getString("display_name")); m.put("siteScope",rs.getString("site_scope"));
                 m.put("status",rs.getString("status")); m.put("openid",rs.getString("openid"));
+                long mid=rs.getLong("member_id"); m.put("memberId",rs.wasNull()?null:mid);
                 m.put("topDestination",rs.getString("top_destination")); m.put("behaviorCount",rs.getInt("behavior_count"));
                 out.add(m);
             }}
@@ -168,6 +169,32 @@ public class AccountDao {
             ps.setString(5,displayName==null||displayName.isEmpty()?username.trim():displayName);
             ps.setString(6,"SUPPLIER".equals(r)?"PLATFORM":"ALL");
             return ps.executeUpdate()==1;
+        } catch (SQLException e) { return false; }
+    }
+
+    /**
+     * P1 会员档案：管理员维护账号的会员归属/角色/站点范围。
+     * memberId=null 时不改绑定；角色与站点范围做白名单校验，防止造出无法登录到正确后台的账号。
+     */
+    public boolean updateProfile(String username, String role, String siteScope, Long memberId) {
+        if (username == null || username.trim().isEmpty()) return false;
+        String r = role == null ? "" : role.trim().toUpperCase();
+        if (!r.isEmpty() && !"TOURIST".equals(r) && !"SUPPLIER".equals(r) && !"ADMIN".equals(r)
+                && !"SITE_ADMIN".equals(r) && !"SITE_SUPPLIER".equals(r) && !"WEBMASTER".equals(r)) return false;
+        String scope = siteScope == null ? "" : siteScope.trim().toUpperCase();
+        if (!scope.isEmpty() && !"ALL".equals(scope) && !"PLATFORM".equals(scope) && !"OTA".equals(scope)
+                && !"GUIDE".equals(scope) && !"VLOG".equals(scope)) return false;
+        StringBuilder sql = new StringBuilder("UPDATE account SET ");
+        List<Object> args = new ArrayList<>();
+        boolean first = true;
+        if (!r.isEmpty()) { sql.append("role=?"); args.add(r); first = false; }
+        if (!scope.isEmpty()) { if (!first) sql.append(","); sql.append("site_scope=?"); args.add(scope); first = false; }
+        if (memberId != null) { if (!first) sql.append(","); sql.append("member_id=?"); args.add(memberId); first = false; }
+        if (first) return false;
+        sql.append(" WHERE username=?"); args.add(username.trim());
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
+            return ps.executeUpdate() > 0;
         } catch (SQLException e) { return false; }
     }
 

@@ -77,7 +77,7 @@ if($('btn-next'))$('btn-next').disabled=lastCount<pageSize;
 function reportSearch(){
 var city=$('q-city')?$('q-city').value.trim():'';
 if(city)localStorage.setItem('travel_last_search_dest',city);
-return post('/track',{site:'ota',eventType:'SEARCH',destination:city,refId:0}).catch(function(){return null;});
+return post('/track',{site:'ota',eventType:'SEARCH',destination:city,refId:0,anonId:window.anonVisitId?window.anonVisitId():''}).catch(function(){return null;});
 }
 function doSearch(){
 if(!isHome()){load(true);return;}
@@ -89,7 +89,7 @@ load(true);
 reportSearch().then(function(){loadRec();});
 }
 function loadRec(){
-api('/recommend').then(function(j){
+api('/recommend?anonId='+encodeURIComponent(window.anonVisitId?window.anonVisitId():'')).then(function(j){
 var list=j.code==='SUCCESS'?j.data:[];
 recDest=list.length?(list[0].destination||''):'';
 focusDest=lastSearch()||recDest;

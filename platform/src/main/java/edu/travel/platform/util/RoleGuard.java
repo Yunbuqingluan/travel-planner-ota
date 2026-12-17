@@ -55,8 +55,16 @@ public final class RoleGuard {
     }
 
     public static boolean isAdmin(HttpServletRequest req) { return "ADMIN".equals(role(req)); }
-    public static boolean isSupplier(HttpServletRequest req) { return "SUPPLIER".equals(role(req)); }
+    /** 平台资源方与站点资源方都拥有资源方权限，避免一处提交、另一处降级为游客 */
+    public static boolean isSupplier(HttpServletRequest req) {
+        String r = role(req);
+        return "SUPPLIER".equals(r) || "SITE_SUPPLIER".equals(r);
+    }
     public static boolean isWebmaster(HttpServletRequest req) { return "WEBMASTER".equals(role(req)); }
+    public static String username(HttpServletRequest req) {
+        Object v = current(req).get("username");
+        return v == null ? "admin" : String.valueOf(v);
+    }
     /** 是否能进入分销后台（营销方或资源方） */
     public static boolean inBackstage(HttpServletRequest req) { return isAdmin(req) || isSupplier(req); }
     /** 媒体站长归属站点；非媒体站长返回 null */
@@ -65,11 +73,23 @@ public final class RoleGuard {
         return v == null ? null : String.valueOf(v).toUpperCase();
     }
 
-    /** 资源方的数据归属 ID；未绑定 member 的资源方返回 null，调用方必须按“无数据”处理 */
+    /**
+     * 资源方的数据归属 ID。
+     * 平台资源方直接取 memberId；站点资源方按 siteScope 映射到同一 member，
+     * 保证在 OTA 提交的计划、报表和佣金在营销平台也能看到。
+     */
     public static Long memberId(HttpServletRequest req) {
         Object v = current(req).get("memberId");
-        if (v == null) return null;
-        try { return Long.valueOf(String.valueOf(v)); } catch (Exception e) { return null; }
+        if (v != null) {
+            try { return Long.valueOf(String.valueOf(v)); } catch (Exception e) { return null; }
+        }
+        if (isSupplier(req)) {
+            String scope = siteScope(req);
+            if ("OTA".equalsIgnoreCase(String.valueOf(scope))) return 1L;
+            if ("GUIDE".equalsIgnoreCase(String.valueOf(scope))) return 2L;
+            if ("VLOG".equalsIgnoreCase(String.valueOf(scope))) return 3L;
+        }
+        return null;
     }
 
     /** 给 Servlet 用的统一拒绝输出 */

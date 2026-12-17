@@ -24,8 +24,8 @@ function loadSupplier(){
   api('/audit').then(function(j){
     var list=j.code==='SUCCESS'?j.data:[];
     if(!list.length){$('supplier-plans').innerHTML='<p class="muted">还没有提交过分销计划，去「提交分销计划」开始吧。</p>';return;}
-    $('supplier-plans').innerHTML='<div class="m4-wrap"><table class="m4-table"><tr><th>计划标题</th><th>目的地</th><th>预算</th><th>状态</th><th>推广码</th><th>审核人</th></tr>'+
-      list.slice(0,8).map(function(a){return '<tr><td>'+esc(a.title)+'</td><td>'+esc(a.destination||'-')+'</td><td class="money">¥'+esc(a.budget)+'</td><td>'+status(a.status)+'</td><td>'+(a.promoCode?'<span class="promo-code">'+esc(a.promoCode)+'</span>':'-')+'</td><td>'+esc(a.reviewer||'-')+'</td></tr>';}).join('')+'</table></div>';
+    $('supplier-plans').innerHTML='<div class="m4-wrap"><table class="m4-table"><tr><th>计划标题</th><th>目的地</th><th>预算上限/已用</th><th>状态</th><th>推广码</th><th>审核信息</th></tr>'+
+      list.slice(0,8).map(function(a){return '<tr><td>'+esc(a.title)+'</td><td>'+esc(a.destination||'-')+'</td><td class="money">¥'+esc(a.budgetLimit||a.budget||0)+' / ¥'+esc(a.budgetUsed||0)+'</td><td>'+status(a.status)+'</td><td>'+(a.promoCode?'<span class="promo-code">'+esc(a.promoCode)+'</span>':'-')+'</td><td>'+(a.rejectReason?'驳回：'+esc(a.rejectReason):esc(a.reviewer||'-'))+'</td></tr>';}).join('')+'</table></div>';
   });
 }
 function loadAdmin(){

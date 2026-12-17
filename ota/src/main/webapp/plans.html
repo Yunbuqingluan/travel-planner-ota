@@ -1,31 +1,50 @@
 ﻿<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>我的分销计划 - OTA订票网</title><link rel="stylesheet" href="css/style.css?v=fav20261215b"><script src="js/config.js"></script></head>
+<title>分销计划已迁移 - OTA订票网</title><link rel="stylesheet" href="css/style.css?v=fav20261215b"><script src="js/config.js"></script></head>
 <body>
 <header class="topbar">
 <div class="brand">✈ OTA订票网</div>
-<nav class="nav"><a href="index.html">首页</a><a href="all.html">全部产品</a><a href="plans.html" class="active">分销计划</a><a href="orders.html">我的订单</a><a href="favorites.html">收藏</a><a href="history.html">足迹</a></nav>
+<nav class="nav">
+<a href="index.html">首页</a>
+<a href="all.html">全部产品</a>
+<a href="/platform/partner.html">分销计划</a>
+<a href="index.html#rec-section">跨站推荐</a>
+<a href="orders.html">我的订单</a>
+<a href="favorites.html">收藏</a>
+<a href="history.html">足迹</a>
+<a href="support.html">客服</a>
+<a href="policy.html">政策</a>
+</nav>
 <div class="top-right"><span id="who" class="who">未登录</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
 </header>
-<main class="container" style="padding-top:24px">
-<div class="view-banner"><div><h1>我的分销计划</h1><p>以资源方账号提交投放计划，选择真实素材并设置预算；提交后由营销方审核，通过后自动生成推广码与投放活动。</p></div><span class="chip">资源方视角</span></div>
-<div class="scope-note">🛡️ 资源方身份由登录账号推导，前端无法伪造 supplierId；资金按计划预算上限控制，耗尽自动停投。</div>
+<main class="container" style="padding-top:36px;max-width:760px">
+  <div class="view-banner"><div><h1>分销计划已迁移到营销平台</h1><p>为让资源方在一个地方管理计划、素材、推广码与效果，分销计划功能已统一搬到「营销平台 · 资源方中心」，OTA 站不再维护此入口。</p></div><span class="chip">资源方视角</span></div>
 
-<div class="section-title">提交新计划</div>
-<section class="panel">
-  <div class="form-row">
-    <input id="p-title" placeholder="计划标题，如：三亚机票+酒店投放" style="min-width:260px">
-    <input id="p-planid" type="number" placeholder="计划编号" value="401" style="width:120px">
-    <input id="p-dest" placeholder="目的地" value="三亚" style="width:120px">
-    <input id="p-budget" type="number" step="0.01" placeholder="预算上限(元)" value="5" style="width:150px">
-  </div>
-  <div class="form-row"><select id="p-material" class="ck-select" style="min-width:320px"><option value="">加载素材中…</option></select><button id="btn-submit" class="btn primary">提交审核</button></div>
-  <p class="muted" id="submit-tip">预算请填写大于 0 的金额；演示用单价 0.05 元/次曝光点击。</p>
-</section>
+  <section class="panel" style="text-align:center;padding:40px 28px">
+    <div style="font-size:44px;line-height:1;margin-bottom:14px">◈</div>
+    <h2 style="color:var(--primary-dark);font-size:21px;margin-bottom:10px">前往营销平台提交分销计划</h2>
+    <p class="muted" style="max-width:520px;margin:0 auto 22px">用资源方账号（如 <b>supplier1</b> 或站点资源方账号）登录后，即可提交计划、自建素材、查看推广码与投放效果。你的历史计划与数据都已保留。</p>
+    <a class="btn primary" href="/platform/partner.html" style="font-size:16px;padding:12px 26px">前往资源方中心 →</a>
+    <p class="muted" style="font-size:12px;margin-top:16px">页面将在 8 秒后自动跳转…… <a href="#" id="btn-stay">留在本页</a></p>
+  </section>
 
-<div class="section-title">我的计划列表 <span class="badge"><a href="#" id="btn-refresh">刷新</a></span></div>
-<section class="panel"><div class="m4-wrap"><div id="plan-list">加载中…</div></div></section>
+  <section class="panel">
+    <h3 style="color:var(--primary-dark);font-size:16px;margin-bottom:10px">在那边可以做什么</h3>
+    <ul style="color:var(--muted);font-size:14px;line-height:2;padding-left:20px">
+      <li>提交分销计划，选择素材、设置预算、佣金与投放站点</li>
+      <li>自建推广素材，管理待审核计划（修改 / 撤回）</li>
+      <li>查询审核通过后生成的推广码，查看跨站归因与投放效果</li>
+    </ul>
+  </section>
 </main>
 <footer class="footer">© 2026 智能旅游分销系统 · OTA订票网 · <a href="support.html">客服</a> · <a href="policy.html">政策</a></footer>
 <div id="toast" class="toast"></div>
-<script src="js/config.js"></script><script src="js/auth.js"></script><script src="js/plans.js"></script></body></html>
+<script src="js/config.js"></script><script src="js/auth.js"></script>
+<script>
+(function(){
+  if(window.TravelAuth&&TravelAuth.renderHeader)TravelAuth.renderHeader();
+  var timer=setTimeout(function(){location.href='/platform/partner.html';},8000);
+  var stay=document.getElementById('btn-stay');
+  if(stay)stay.onclick=function(e){e.preventDefault();clearTimeout(timer);this.parentNode.textContent='已取消自动跳转，点击上方按钮前往。';};
+})();
+</script></body></html>

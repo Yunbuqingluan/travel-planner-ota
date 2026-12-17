@@ -60,5 +60,10 @@
     <servlet-class>edu.travel.platform.controller.MaterialServlet</servlet-class>
   </servlet>
   <servlet-mapping><servlet-name>MaterialServlet</servlet-name><url-pattern>/api/material</url-pattern></servlet-mapping>
+  <servlet>
+    <servlet-name>ImpactServlet</servlet-name>
+    <servlet-class>edu.travel.platform.controller.ImpactServlet</servlet-class>
+  </servlet>
+  <servlet-mapping><servlet-name>ImpactServlet</servlet-name><url-pattern>/api/impact</url-pattern></servlet-mapping>
 
 </web-app>

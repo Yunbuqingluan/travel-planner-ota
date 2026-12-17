@@ -42,6 +42,42 @@ public class ProductDao {
             try (ResultSet rs = ps.executeQuery()) { return rs.next() ? map(rs) : null; }
         } catch (SQLException e) { throw new RuntimeException(e); }
     }
+    /** P2 产品管理：营销方查看全部产品（含下架） */
+    public List<Product> manageList() {
+        List<Product> list = new ArrayList<>();
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "SELECT * FROM product ORDER BY id DESC")) {
+            try (ResultSet rs = ps.executeQuery()) { while (rs.next()) list.add(map(rs)); }
+        } catch (SQLException e) { throw new RuntimeException(e); }
+        return list;
+    }
+    /** P2：新增产品（营销方） */
+    public boolean create(String title, String type, String city, java.math.BigDecimal price, int stock, String coverUrl) {
+        if (title == null || title.trim().isEmpty() || type == null || price == null || price.signum() <= 0) return false;
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO product(title,type,city,price,stock,status,cover_url) VALUES(?,?,?,?,?,'ON',?)")) {
+            ps.setString(1, title.trim()); ps.setString(2, type.trim());
+            ps.setString(3, city == null ? "" : city.trim()); ps.setBigDecimal(4, price);
+            ps.setInt(5, Math.max(0, stock)); ps.setString(6, coverUrl == null ? "" : coverUrl);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) { return false; }
+    }
+    /** P2：改价/改库存/上下架，仅更新非空字段 */
+    public boolean update(long id, java.math.BigDecimal price, Integer stock, String status) {
+        StringBuilder sql = new StringBuilder("UPDATE product SET ");
+        List<Object> args = new ArrayList<>(); boolean first = true;
+        if (price != null && price.signum() > 0) { sql.append("price=?"); args.add(price); first = false; }
+        if (stock != null) { if (!first) sql.append(","); sql.append("stock=?"); args.add(Math.max(0, stock)); first = false; }
+        if (status != null && ("ON".equalsIgnoreCase(status) || "OFF".equalsIgnoreCase(status))) {
+            if (!first) sql.append(","); sql.append("status=?"); args.add(status.toUpperCase()); first = false;
+        }
+        if (first) return false;
+        sql.append(" WHERE id=?"); args.add(id);
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) { return false; }
+    }
     /** 条件原子扣减库存：stock>=数量 才扣，返回影响行数 */
     public int deduct(Connection c, long id, int qty) {
         try (PreparedStatement ps = c.prepareStatement(

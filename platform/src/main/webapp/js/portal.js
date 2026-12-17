@@ -21,8 +21,8 @@ function api(p,o){
 }
 function post(p,obj){return api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});}
 function rawRole(){var r=me?String(me.role||'VISITOR').toUpperCase():'VISITOR';return r==='TOURIST'?'VISITOR':r;}
-/* 站点管理员/站点资源方只在各自站点有效，在营销平台一律按游客授权 */
-function role(){var r=rawRole();return (r==='SITE_ADMIN'||r==='SITE_SUPPLIER')?'VISITOR':r;}
+/* 站点资源方已在服务端与平台资源方统一数据归属，允许进入资源方中心；站点管理员仍只在各自站点有效 */
+function role(){var r=rawRole();if(r==='SITE_SUPPLIER')return 'SUPPLIER';return r==='SITE_ADMIN'?'VISITOR':r;}
 function label(){return LABEL[rawRole()]||'游客';}
 
 function decorate(page){

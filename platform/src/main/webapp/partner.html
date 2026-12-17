@@ -1,16 +1,19 @@
 ﻿<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>资源方中心 - 营销平台</title><link rel="stylesheet" href="css/style.css"><script src="js/config.js"></script></head>
+<title>资源方中心 · 分销计划 - 营销平台</title><link rel="stylesheet" href="css/style.css?v=nosel20261217b"><script src="js/config.js"></script></head>
 <body>
 <header class="topbar">
-<div class="brand">◈ 资源方中心 <small>提交计划 · 查询推广码</small></div>
+<div class="brand">◈ 资源方中心 <small>提交分销计划 · 查询推广码 · 查看效果</small></div>
 <nav class="nav">
-<a href="index.html" data-page="index" data-roles="visitor,supplier,admin">平台首页</a>
+<a href="index.html" data-page="index" data-roles="visitor,supplier,admin,webmaster">平台首页</a>
 <a href="partner.html" data-page="partner" data-roles="supplier,admin">资源方中心</a>
 <a href="campaigns.html" data-page="campaigns" data-roles="supplier,admin">投放活动</a>
 <a href="report.html" data-page="report" data-roles="supplier,admin">效果报表</a>
 <a href="admin.html" data-page="admin" data-roles="admin">营销后台</a>
-<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin">推广落地页</a>
+<a href="media.html" data-page="media" data-roles="webmaster,admin">媒体结算</a>
+<a href="landing.html" data-page="landing" data-roles="visitor,supplier,admin,webmaster">推广落地页</a>
+<a href="support.html" data-page="support" data-roles="visitor,supplier,admin,webmaster">客服中心</a>
+<a href="policy.html" data-page="policy" data-roles="visitor,supplier,admin,webmaster">政策说明</a>
 </nav>
 <div class="top-right"><span id="who" class="who">游客</span><button id="btn-login-toggle" class="btn ghost small">登录/注册</button><button id="btn-logout" class="btn ghost small" hidden>退出</button></div>
 </header>
@@ -18,30 +21,157 @@
 <div id="gate"><div class="loading">身份校验中…</div></div>
 <div id="partner-body" hidden>
   <div class="view-banner"><div><h1 id="partner-title">我的分销计划</h1><p id="partner-desc">加载中…</p></div><span class="chip" id="partner-scope">资源方视角</span></div>
-  <div class="scope-note">🔒 提交计划时自动绑定当前资源方身份，列表只显示自己名下的计划与推广码。</div>
+  <div class="scope-note">🔒 提交时自动绑定当前资源方身份，列表只显示自己名下的计划与推广码；资源方无法自行审核，审核由营销方在后台完成。</div>
 
-  <div class="section-title">提交分销计划 <span class="badge">审核通过后自动生成推广码</span></div>
-  <section class="panel"><form id="partner-form" class="form-row">
-    <input id="p-title" placeholder="计划标题" required style="flex:2;min-width:220px">
-    <input id="p-plan-id" type="number" value="403" placeholder="计划编号" style="width:110px">
-    <input id="p-dest" placeholder="目的地" value="三亚" style="width:110px">
-    <select id="p-site"><option value="ota">ota · 订票网</option><option value="guide">guide · 攻略网</option><option value="vlog">vlog · Vlog 网</option></select>
-    <input id="p-budget" type="number" value="1000" placeholder="推广预算" style="width:115px">
-    <input id="p-content" type="number" value="1" placeholder="推荐素材ID" style="width:115px">
-    <button class="btn primary small" type="submit">提交审核</button>
-  </form><p class="muted" style="margin-top:10px">计划编号不能与审核中的计划重复；资源方无法自行审核，审核由营销方在后台完成。</p></section>
+  <div id="submit-zone">
+    <div class="guide-box" id="plan-guide">
+      <h3>📝 第一次提交？按这 3 步填就行</h3>
+      <ol>
+        <li><b>先给计划起个名字</b>——只是给你自己看的备注，方便日后区分。</li>
+        <li><b>选一个素材、定预算和佣金</b>——素材决定用户点击后看到什么。想推广自己的内容就点「＋ 新建我的素材」，没有合适的直接用公共素材。</li>
+        <li><b>设置投放位置，提交审核</b>——站点/时段/广告位保持默认即可。审核通过后系统自动生成推广码并开始投放。</li>
+      </ol>
+      <p class="guide-foot">💡 带 <span class="req">*</span> 为必填；其余留空用默认值。拿不准的直接保留默认值也能提交。</p>
+    </div>
 
-  <div class="section-title" id="plan-list-title">我的分销计划</div>
-  <section class="panel"><div class="m4-wrap"><div id="p-list" class="muted">加载中…</div></div></section>
+    <div class="section-title">提交分销计划 <span class="badge">审核通过后自动生成推广码</span></div>
+    <section class="panel">
+      <form id="partner-form" novalidate>
+        <fieldset class="form-section">
+          <legend><span class="step-no">1</span> 基本信息 <small>给这次投放留个好认的名字</small></legend>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="p-title">计划标题 <span class="req">*</span></label>
+              <input id="p-title" placeholder="例如：三亚机票+酒店旺季投放" style="min-width:240px">
+              <p class="field-help">自己看的备注名，例如「三亚潜水 Vlog 推广」，方便在列表里找到它。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-plan-id">计划编号 <span class="req">*</span></label>
+              <input id="p-plan-id" type="number" value="403" placeholder="数字，例如 403" style="width:150px">
+              <p class="field-help">一个数字编号，不能和审核中的计划重复。直接用默认值通常没问题。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-dest">目的地</label>
+              <input id="p-dest" placeholder="例如：三亚" value="三亚" style="width:150px">
+              <p class="field-help">投放指向的城市，如三亚、桂林。会影响跨站推荐内容。</p>
+            </div>
+          </div>
+        </fieldset>
 
-  <div class="section-title">推广码查询</div>
-  <section class="panel"><div class="form-row"><input id="p-query" placeholder="输入自己计划的推广码" style="min-width:300px"><button id="p-btn-query" class="btn primary small">查询</button></div>
-    <div id="p-result" class="muted">推广码在计划审核通过后由系统生成，可用于各站推荐点击归因。</div></section>
+        <fieldset class="form-section">
+          <legend><span class="step-no">2</span> 素材与预算 <small>决定「展示什么」和「花多少钱」</small></legend>
+          <div class="field field-wide material-field">
+            <div class="mat-head">
+              <label class="field-label">推广素材 <span class="req">*</span></label>
+              <button type="button" id="btn-add-material" class="btn primary small">＋ 新建我的素材</button>
+            </div>
+            <p class="field-help">点击下面的卡片选中素材，用户点击推广后看到的就是它。绿色边框表示当前选中。</p>
 
-  <div class="section-title" id="brief-title">我的投放效果</div>
-  <section class="panel"><div id="p-brief" class="muted">加载中…</div></section>
+            <div id="material-create" class="material-create" hidden>
+              <div class="mc-title-row"><h4>新建我的素材 <small>自建素材仅自己可用</small></h4><button type="button" id="btn-cancel-material" class="btn ghost small">收起 ✕</button></div>
+              <div class="form-grid">
+                <div class="field"><label class="field-label" for="m-title">素材标题 <span class="req">*</span></label><input id="m-title" placeholder="例如：三亚潜水实拍" style="min-width:200px"><p class="field-help">用户看到的名字，例如「三亚潜水实拍一日游」。</p></div>
+                <div class="field"><label class="field-label" for="m-dest">目的地</label><input id="m-dest" placeholder="例如：三亚" style="width:130px"><p class="field-help">素材关联的城市，可留空。</p></div>
+                <div class="field"><label class="field-label" for="m-landing">落地页</label><input id="m-landing" placeholder="/ota/detail.html?id=1" style="min-width:200px"><p class="field-help">用户点击后跳转的地址，可留空。</p></div>
+                <div class="field field-wide"><label class="field-label">所属站点</label>
+                  <div class="seg-group" id="m-site-seg">
+                    <button type="button" class="seg active" data-val="OTA">OTA 订票网</button>
+                    <button type="button" class="seg" data-val="GUIDE">攻略网</button>
+                    <button type="button" class="seg" data-val="VLOG">Vlog 网</button>
+                  </div>
+                  <p class="field-help">素材在哪个站展示，默认 OTA。</p>
+                </div>
+              </div>
+              <div class="form-actions"><button type="button" id="btn-save-material" class="btn primary small">保存素材</button><span class="muted">保存后会自动选中它</span></div>
+            </div>
+
+            <div id="material-list" class="material-list"><div class="loading">素材加载中…</div></div>
+            <input type="hidden" id="p-material-id" value="">
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="p-budget">推广预算（元） <span class="req">*</span></label>
+              <input id="p-budget" type="number" step="0.01" value="1000" placeholder="大于 0，例如 1000" style="width:150px">
+              <p class="field-help">这次投放愿意花的上限，必须大于 0，用完系统会自动停投。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-rate">佣金比例（%） <span class="req">*</span></label>
+              <input id="p-rate" type="number" step="0.01" value="10" placeholder="0-100，例如 10" style="width:150px">
+              <p class="field-help">订单成交后分给你的比例，填 10 表示 10%，范围 0-100。</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend><span class="step-no">3</span> 投放设置 <small>拿不准就保留默认值</small></legend>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label class="field-label">投放站点</label>
+              <div class="ck-group">
+                <label class="ck-label"><input type="checkbox" class="p-site" value="OTA" checked> OTA 订票网</label>
+                <label class="ck-label"><input type="checkbox" class="p-site" value="GUIDE" checked> 攻略网</label>
+                <label class="ck-label"><input type="checkbox" class="p-site" value="VLOG" checked> Vlog 网</label>
+              </div>
+              <p class="field-help">在哪些网站展示这条推广，默认三个站都投；至少选一个。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-price">单价（元/次）</label>
+              <input id="p-price" type="number" step="0.01" value="0.05" style="width:120px">
+              <p class="field-help">每次曝光或点击的计费单价，默认 0.05。</p>
+            </div>
+            <div class="field field-wide">
+              <label class="field-label">预算周期</label>
+              <div class="seg-group" id="p-period-seg">
+                <button type="button" class="seg active" data-val="TOTAL">总预算</button>
+                <button type="button" class="seg" data-val="DAILY">日预算</button>
+              </div>
+              <p class="field-help">总预算=全程只花这么多；日预算=每天重置。默认总预算。</p>
+            </div>
+            <div class="field field-wide">
+              <label class="field-label">投放时段</label>
+              <div class="seg-group" id="p-window-seg">
+                <button type="button" class="seg active" data-val="ALL">全天</button>
+                <button type="button" class="seg" data-val="WORKDAY">工作日</button>
+                <button type="button" class="seg" data-val="WEEKEND">周末</button>
+                <button type="button" class="seg" data-val="NIGHT">夜间</button>
+              </div>
+              <p class="field-help">选择在哪个时间段展示，默认全天。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-slot">广告位</label>
+              <input id="p-slot" value="首页推荐位" style="width:150px">
+              <p class="field-help">展示位置名称，默认「首页推荐位」。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-start">开始时间</label>
+              <input id="p-start" type="datetime-local" style="width:210px">
+              <p class="field-help">留空表示从审核通过起立即生效。</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-end">结束时间</label>
+              <input id="p-end" type="datetime-local" style="width:210px">
+              <p class="field-help">留空表示长期有效，不限结束日期。</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-actions"><button class="btn primary" type="submit">提交审核</button><span class="muted">提交后由营销方审核，通过后自动生成推广码并投放</span></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="section-title secondary-title">我的分销计划 <span class="badge">待审核的计划可修改或撤回</span></div>
+  <section class="panel"><div id="p-list" class="loading">加载中…</div></section>
+
+  <div class="section-title secondary-title">投放效果概览 <span class="badge">按当前身份统计</span></div>
+  <section class="panel"><div id="p-brief" class="loading">加载中…</div></section>
+
+  <div class="section-title secondary-title">推广码查询 <span class="badge">输入推广码查看投放详情</span></div>
+  <section class="panel">
+    <div class="form-actions"><input id="p-query" class="form-control" placeholder="输入推广码，例如 PROMO-XXXX"><button id="p-btn-query" class="btn primary small">查询</button></div>
+    <div id="p-result" class="muted" style="margin-top:10px">输入推广码后点击查询，可查看对应活动与落地页。</div>
+  </section>
 </div>
 </main>
-<footer class="footer">© 2026 智能旅游分销系统 · 资源方中心 · 按身份隔离数据</footer>
-<div id="toast" class="toast"></div>
-<script src="js/portal.js"></script><script src="js/partner.js"></script></body></html>
+<script src="js/portal.js"></script><script src="js/partner.js?v=nosel20261217b"></script>
+</body></html>

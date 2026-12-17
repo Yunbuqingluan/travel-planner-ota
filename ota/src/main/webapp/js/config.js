@@ -14,4 +14,13 @@
     return '<span class="cover-fallback">' + (fallback || '🎒') + '</span>' +
       (src ? '<img class="cover-img" src="' + src + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '');
   };
+
+  // P0-B：跨站匿名访客身份（四站同源，localStorage 共享）。
+  // 游客无需登录也能把搜索行为写入平台画像，从而让"搜三亚机票→看攻略出亚龙湾"对游客成立。
+  window.anonVisitId = function(){
+    var k='travel_anon_visit_id', v='';
+    try{ v=localStorage.getItem(k)||''; }catch(e){}
+    if(!v){ v='anon_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10); try{localStorage.setItem(k,v);}catch(e){} }
+    return v;
+  };
 })();

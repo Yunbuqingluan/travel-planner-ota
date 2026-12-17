@@ -77,6 +77,23 @@
 - 佣金列表：supplier1 只看到归属自己的记录。
 - 截图：`D:/shots/roles/`（游客首页、资源方首页/中心/报表、营销方首页/后台/报表），中文与布局正常。
 
-## 七、安全说明
+## 七、三个“资源方”身份的边界（v1.2.0 起统一归属）
+
+系统里出现三种都叫“资源方”的身份，容易混淆，这里一次性说清：
+
+| 身份 | 位置 | 能否登录 | 数据归属 |
+|---|---|---|---|
+| `SUPPLIER`（分销资源方） | 营销平台 `account` 表，如 supplier1 | 能，密码 supplier123 | 绑定 `member_id`，如 supplier1 → member 1（三亚资源方） |
+| `SITE_SUPPLIER`（站点资源方） | 各站点 `account` 表，如 ota_supplier / guide_supplier / vlog_supplier | 能，密码 site123456 | 无直接 member_id；服务端按 `site_scope` 映射：OTA→member 1、GUIDE→member 2、VLOG→member 3 |
+| 机器账号（如 sanya_supplier） | 营销平台 `member` 表 | 不能登录，仅供跨站接口签名 | 代表资源方主体，是计划/佣金最终归属的 `member_id` |
+
+要点：
+
+- 三者最终都以 `member_id` 统一数据归属。`RoleGuard.memberId()` 对平台资源方直接取绑定值，对站点资源方按 `site_scope` 映射，所以“在 OTA 用 ota_supplier 提交的计划”与“在平台用 supplier1 看到的计划”是同一份数据。
+- `SITE_SUPPLIER` 在营销平台被 `portal.js` 视作 `SUPPLIER`，可进入资源方中心、报表与效果回溯；站点管理员 `SITE_ADMIN` 仍只在自己站点有效，进不了营销后台。
+- 机器账号只用于四站之间的 appId/appSecret 签名调用（如订单上报、佣金结算），不作为可登录的人。
+- 因此“一个三亚资源方”虽然有三张身份表记录，但看计划、投放、佣金、效果回溯时看到的是同一份归属数据，不再各看各的。
+
+## 八、安全说明
 
 所有账号口令、appSecret 均为课程演示值；真实数据库口令未写入任何脚本或文档，`db.properties` 仍由 `.gitignore` 排除。
